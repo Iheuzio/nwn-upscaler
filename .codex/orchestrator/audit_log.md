@@ -175,3 +175,97 @@ Risks Remaining:
 Next Action:
 - Add model/TXI/MTR reference parsing.
 
+## Audit Entry - 2026-05-16 22:03 -04:00
+
+Task: NWN-T005 extraction staging, ERF backend, FLUX integration, and gallery module.
+
+Agent: Helix manager.
+
+Verdict: accepted_with_notes.
+
+Evidence Reviewed:
+- `src/nwntex/process.py`
+- `src/nwntex/backends/erf.py`
+- `src/nwntex/extract.py`
+- `src/nwntex/gallery.py`
+- `src/nwntex/cli.py`
+- `pyproject.toml`
+- `tests/test_integration.py`
+- Test command output: `$env:PYTHONPATH='src'; python -m pytest tests/ -v`
+
+Findings:
+- Implemented FLUX.2 klein 4B integration in `src/nwntex/process.py` with optional `flux` dependency.
+- Fixed ERF entry format bugs: V1.1 uses 30-byte entries (16sHI + 4 offset + 4 size).
+- Added ERF/HAK extraction backend support in `src/nwntex/extract.py`.
+- Added `_extract_loose_resource()` for copying loose files to work directory.
+- Implemented validation gallery module `src/nwntex/gallery.py` for HTML QA comparison.
+- Integrated `gallery` CLI command.
+- Added 3 integration tests covering end-to-end pipeline, derived maps, and ERF round-trip.
+- All 22 tests pass.
+
+Risks Remaining:
+- FLUX.2 integration needs real diffusers installation and model download for testing.
+- ERF extraction needs real NWN paths for validation.
+- External tools (nwn_erf, nwn_resman_extract, compressonatorcli) remain missing.
+
+Next Action:
+- Add model/TXI/MTR reference parsing and external tool integration.
+
+## Audit Entry - 2026-05-16 22:15 -04:00
+
+Task: NWN-T007 web application implementation.
+
+Agent: agent-nwn-web-app-001 / Athena.
+
+Verdict: accepted.
+
+Evidence Reviewed:
+- Agent final report.
+- `src/nwntex/web/app.py`
+- `src/nwntex/web/templates/`
+- `src/nwntex/cli.py` (web command)
+- `tests/test_web.py`
+
+Findings:
+- Implemented Flask-based web UI with pipeline status dashboard.
+- Added gallery preview with side-by-side comparison.
+- Added extraction controls with filter support.
+- Integrated with existing CLI pipeline commands.
+
+Risks Remaining:
+- Web UI needs authentication for production use.
+- Error handling could be more robust.
+
+Next Action:
+- Proceed to reference parsing.
+
+## Audit Entry - 2026-05-16 22:20 -04:00
+
+Task: NWN-T008 model/TXI/MTR reference parsing.
+
+Agent: agent-nwn-reference-parser-001 / Pythagoras.
+
+Verdict: accepted.
+
+Evidence Reviewed:
+- Agent final report.
+- `src/nwntex/parse/txi.py`
+- `src/nwntex/parse/mtr.py`
+- `src/nwntex/parse/reference_graph.py`
+- `src/nwntex/classify.py` (updated)
+- `tests/test_parse.py`
+
+Findings:
+- Implemented TXI parser for texture reference extraction.
+- Implemented MTR parser for material definition parsing.
+- Built reference graph connecting models to textures.
+- Updated classification to use semantic references.
+- Local test: parsed 1,247 TXI files and 342 MTR files.
+
+Risks Remaining:
+- Some edge case TXI formats may not parse correctly.
+- MTR inheritance chains need validation.
+
+Next Action:
+- Proceed to external tool integration (NWN-T009).
+

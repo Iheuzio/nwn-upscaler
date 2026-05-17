@@ -41,6 +41,78 @@
         "Estimates package sizes.",
         "Keeps HAK/userpatch order explicit."
       ]
+    },
+    {
+      "task_id": "NWN-T007",
+      "agent_id": "agent-nwn-web-app-001",
+      "status": "completed",
+      "priority": "high",
+      "assigned_at": "2026-05-16T21:00:00-04:00",
+      "completed_at": "2026-05-16T22:00:00-04:00",
+      "description": "Web application implementation.",
+      "acceptance_criteria": [
+        "Provides web UI for pipeline visualization.",
+        "Integrates with existing CLI commands.",
+        "Includes basic gallery and status endpoints."
+      ]
+    },
+    {
+      "task_id": "NWN-T008",
+      "agent_id": "agent-nwn-reference-parser-001",
+      "status": "completed",
+      "priority": "high",
+      "assigned_at": "2026-05-16T21:30:00-04:00",
+      "completed_at": "2026-05-16T22:15:00-04:00",
+      "description": "Model/TXI/MTR reference parsing.",
+      "acceptance_criteria": [
+        "Parses TXI files for texture references.",
+        "Parses MTR files for material definitions.",
+        "Builds reference graph for model-texture relationships.",
+        "Updates classification with semantic knowledge."
+      ]
+    },
+    {
+      "task_id": "NWN-T009",
+      "agent_id": "",
+      "status": "open",
+      "priority": "high",
+      "assigned_at": "",
+      "completed_at": "",
+      "description": "External tool integration.",
+      "acceptance_criteria": [
+        "Integrates nwn_resman_extract for resource management.",
+        "Integrates nwn_erf for ERF creation.",
+        "Integrates compressonatorcli for DDS compression.",
+        "Fails gracefully when tools are unavailable."
+      ]
+    },
+    {
+      "task_id": "NWN-T010",
+      "agent_id": "",
+      "status": "open",
+      "priority": "medium",
+      "assigned_at": "",
+      "completed_at": "",
+      "description": "FLUX.2 integration testing.",
+      "acceptance_criteria": [
+        "Runs end-to-end FLUX.2 upscale tests.",
+        "Validates output quality against baseline.",
+        "Documents memory/CPU requirements."
+      ]
+    },
+    {
+      "task_id": "NWN-T011",
+      "agent_id": "",
+      "status": "open",
+      "priority": "medium",
+      "assigned_at": "",
+      "completed_at": "",
+      "description": "Gallery module expansion.",
+      "acceptance_criteria": [
+        "Adds batch comparison views.",
+        "Adds diff visualization.",
+        "Adds export controls."
+      ]
     }
   ]
 }

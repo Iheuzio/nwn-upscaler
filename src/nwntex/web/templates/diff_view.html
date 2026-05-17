@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Diff View - {{ resref }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Diff View: {{ resref }}</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Original</h3>
+            <img src="/static/images/{{ resref }}_original.png" alt="Original" class="w-full border rounded">
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Processed</h3>
+            <img src="/static/images/{{ resref }}_processed.png" alt="Processed" class="w-full border rounded">
+        </div>
+    </div>
+
+    <div class="mt-6">
+        <a href="/gallery" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Back to Gallery</a>
+    </div>
+</div>
+{% endblock %}

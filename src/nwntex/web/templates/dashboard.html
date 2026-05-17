@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Dashboard</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-2">Pipeline Status</h3>
+            <div id="status-indicators">
+                <div class="mb-2"><span class="font-medium">Scan:</span> <span id="status-scan">Checking...</span></div>
+                <div class="mb-2"><span class="font-medium">Classify:</span> <span id="status-classify">Checking...</span></div>
+                <div class="mb-2"><span class="font-medium">Process:</span> <span id="status-process">Checking...</span></div>
+                <div class="mb-2"><span class="font-medium">Package:</span> <span id="status-package">Checking...</span></div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-2">Quick Actions</h3>
+            <div class="space-y-2">
+                <button onclick="runScan()" class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">Run Scan</button>
+                <button onclick="runClassify()" class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">Run Classify</button>
+                <button onclick="runProcess()" class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">Run Process</button>
+                <button onclick="buildGallery()" class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">Build Gallery</button>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-2">Recent Runs</h3>
+            <div id="recent-runs">
+                <p class="text-gray-500">No recent runs recorded.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold mb-2">Tool Status</h3>
+        <div id="tool-status">
+            <p class="text-gray-500">Loading tool status...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadStatus() {
+    const response = await fetch('/api/status');
+    const status = await response.json();
+    document.getElementById('status-scan').textContent = status.scan_complete ? 'Complete' : 'Pending';
+    document.getElementById('status-classify').textContent = status.classify_complete ? 'Complete' : 'Pending';
+    document.getElementById('status-process').textContent = status.process_complete ? 'Complete' : 'Pending';
+    document.getElementById('status-package').textContent = status.pack_plan_complete ? 'Complete' : 'Pending';
+}
+
+async function loadTools() {
+    const response = await fetch('/api/tools');
+    const tools = await response.json();
+    const html = tools.map(t => `<div>${t.name}: <span class="${t.state === 'found' ? 'text-green-500' : 'text-red-500'}">${t.state}</span></div>`).join('');
+    document.getElementById('tool-status').innerHTML = html;
+}
+
+async function runScan() {
+    const response = await fetch('/scan/run', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const result = await response.json();
+    alert('Scan complete: ' + result.resource_count + ' resources');
+    loadStatus();
+}
+
+async function runClassify() {
+    const response = await fetch('/classify/run', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const result = await response.json();
+    alert('Classify complete: ' + result.resource_count + ' resources');
+    loadStatus();
+}
+
+async function runProcess() {
+    const response = await fetch('/process/run', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const result = await response.json();
+    alert('Process complete: ' + result.processed + ' resources');
+    loadStatus();
+}
+
+async function buildGallery() {
+    const response = await fetch('/gallery/run', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const result = await response.json();
+    alert('Gallery built: ' + result.item_count + ' items');
+}
+
+loadStatus();
+loadTools();
+</script>
+{% endblock %}

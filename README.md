@@ -29,7 +29,31 @@ nwntex scan --config config/project.json --backend-manifest build/backend-member
 nwntex classify --index build/index.json --out build/manifest.json
 nwntex validate --manifest build/manifest.json
 nwntex pack-plan --manifest build/manifest.json --out build/pack-plan.json
-nwntex extract --index build/index.json --manifest build/manifest.json --output-root work/source --out build/extract-report.json --class fixed_opaque --route auto --limit 25
+nwntex extract --index build/index.json --manifest build/manifest.json --output-root work/source --out build/extract-report.json
+```
+
+### Full Overhaul Pipeline
+
+For the complete texture overhaul workflow:
+
+```powershell
+# 1. Scan and index
+nwntex scan --config config/project.json --out build/index.json
+
+# 2. Classify textures by engine semantics
+nwntex classify --index build/index.json --out build/manifest.json
+
+# 3. Validate manifest
+nwntex validate --manifest build/manifest.json
+
+# 4. Extract sources (fixed opaque monsters first)
+nwntex extract --index build/index.json --manifest build/manifest.json --output-root work/source --class fixed_opaque --limit 100
+
+# 5. Process textures through AI upscale and derive maps
+nwntex process --manifest build/manifest.json --source-root work/source --output-root work/processed
+
+# 6. Package HAK for distribution
+nwntex pack-hak --source work/processed --output dist/mx_mon_a.hak
 ```
 
 If `nwntex` is not on PATH yet, use:

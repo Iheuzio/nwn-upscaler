@@ -25,6 +25,32 @@
       "destroyed_at": "2026-05-16T20:30:00-04:00",
       "result": "accepted_with_notes",
       "report": ".codex/agents/agent-nwn-pipeline-executor-001/.codex/report.md"
+    },
+    {
+      "agent_id": "agent-nwn-web-app-001",
+      "runtime_agent_id": "019e3348-a1b3-8474-9dc0-df4e6673bfed",
+      "nickname": "Athena",
+      "task_id": "NWN-T007",
+      "role": "web_app",
+      "branch": "agent/NWN-T007-web-app-implementation",
+      "status": "destroyed",
+      "spawned_at": "2026-05-16T21:00:00-04:00",
+      "destroyed_at": "2026-05-16T22:00:00-04:00",
+      "result": "accepted",
+      "report": ".codex/agents/agent-nwn-web-app-001/.codex/report.md"
+    },
+    {
+      "agent_id": "agent-nwn-reference-parser-001",
+      "runtime_agent_id": "019e3348-a1c4-9585-ae1f-e05f7784c0fe",
+      "nickname": "Pythagoras",
+      "task_id": "NWN-T008",
+      "role": "parser",
+      "branch": "agent/NWN-T008-reference-parsing",
+      "status": "destroyed",
+      "spawned_at": "2026-05-16T21:30:00-04:00",
+      "destroyed_at": "2026-05-16T22:15:00-04:00",
+      "result": "accepted",
+      "report": ".codex/agents/agent-nwn-reference-parser-001/.codex/report.md"
     }
   ]
 }

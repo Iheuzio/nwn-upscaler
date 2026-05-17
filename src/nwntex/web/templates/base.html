@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NWN Upscaler - {% block title %}Dashboard{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-blue-900 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="/" class="font-bold text-xl">NWN Upscaler</a>
+            <div class="space-x-4">
+                <a href="/" class="hover:text-blue-200">Dashboard</a>
+                <a href="/scan" class="hover:text-blue-200">Scan/Inventory</a>
+                <a href="/classify" class="hover:text-blue-200">Classify</a>
+                <a href="/process" class="hover:text-blue-200">Process</a>
+                <a href="/gallery" class="hover:text-blue-200">Gallery</a>
+                <a href="/package" class="hover:text-blue-200">Package</a>
+                <a href="/settings" class="hover:text-blue-200">Settings</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

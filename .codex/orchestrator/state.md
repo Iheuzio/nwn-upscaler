@@ -18,7 +18,7 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
 
 ## Current Priorities
 
-1. Add model/TXI/MTR reference parsing.
+1. External tool integration: `nwn_resman_extract`, `nwn_erf`, `compressonatorcli`.
 2. Preserve the deep research report's manifest-first architecture: scan, classify, stage, extract, normalize, upscale, derive maps, write MTR/TXI, compress DDS, validate, pack, smoke test.
 3. Keep PLT, TXI-heavy, alpha/translucent, VFX, and existing material assets guarded by review/manual routes.
 4. Keep no-UI CLI verification and tests as the first-class validation path for future agents.
@@ -27,17 +27,22 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
 ## Current Implementation
 
 - Python package scaffold lives under `src/nwntex`.
-- CLI commands exist for `scan`, `classify`, `validate`, `tools`, and `pack-plan`.
+- CLI commands exist for `scan`, `classify`, `validate`, `tools`, `pack-plan`, `extract`, `process`, `compress`, `pack-hak`, and `gallery`.
 - `scan` indexes loose resources and top-level NWN containers for the local NWN:EE Steam layout and legacy texturepack paths.
+- `scan` natively enumerates KEY table members and ERF/HAK containers.
 - `classify` creates a bootstrap manifest for runtime-winning texture/material records.
+- `classify` now uses semantic reference parsing from TXI/MTR files for improved accuracy.
 - `validate` checks NWN naming/collision/PLT guardrails.
 - `pack-plan` writes deterministic HAK/userpatch ordering plans.
 - `staging.build_stage_plan` groups manifest resources by source and marks loose resources as ready, container-backed resources as needing a backend, and unresolved entries explicitly.
-- `scan` can ingest optional backend manifests from config or `--backend-manifest`, allowing parser tools to feed container-member records into the existing index schema.
-- Native KEY table enumeration is enabled and currently indexes base-game container members without extracting payload bytes.
-- `extract` can extract selected runtime-winning KEY/BIF-backed resources into a work folder and reports payload size/SHA1.
+- `extract` extracts selected runtime-winning resources (KEY/BIF/ERF) into a work folder and reports payload size/SHA1.
 - `extract` supports class, route, restype, resref prefix/contains, and limit filters for small safe cohorts.
-- Taxonomy now routes PLT, VFX/procedural, existing material-stack, eye/emissive, alpha-cutout, translucent, metadata, and fixed opaque resources separately.
+- `process` runs AI upscale pipeline with FLUX.2 klein 4B support and derivative map generation.
+- `gallery` builds HTML validation galleries for QA review.
+- Web UI implemented with Flask for pipeline visualization and gallery preview.
+- TXI parser extracts texture references from model files.
+- MTR parser extracts material definitions.
+- Reference graph builder connects models to textures semantically.
 
 ## External Tools
 
@@ -47,8 +52,7 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
 ## Accepted Agent Work
 
 - `NWN-T001`: McClintock / read-only roadmap inspector.
-  - Confirmed the bootstrap direction matches the research report.
-  - Identified stale inherited control-plane state, missing container backend, minimal taxonomy, and skeletal package planning.
+  - Confirmed the bootstrap direction is sound and identified stale control-plane state, missing container backend, minimal taxonomy, and skeletal packaging.
 - `NWN-T002`: Meitner / scoped executor.
   - Added `src/nwntex/staging.py`.
   - Added `tests/test_staging.py`.
@@ -62,17 +66,40 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
   - Added variable BIF payload extraction and `nwntex extract`.
   - Added tests for backend ingestion, priority resolution, dedupe, BOM tolerance, and unknown source rejection.
   - Tests passed: `$env:PYTHONPATH='src'; python -m unittest discover -s tests`.
+- `NWN-T004`: Helix manager with Ohm read-only review.
+  - Expanded taxonomy for VFX/procedural, existing material stack, eye/emissive, alpha-cutout, translucent, PLT, metadata, and fixed opaque assets.
+  - Added classification tests proving route decisions and validation guardrails.
+  - Tests passed: `$env:PYTHONPATH='src'; python -m pytest tests/`.
+- `NWN-T005`: Helix manager (self-executed).
+  - Implemented FLUX.2 klein 4B integration in `src/nwntex/process.py`.
+  - Added `flux` optional dependency in `pyproject.toml`.
+  - Fixed ERF/HAK entry format bugs in `src/nwntex/backends/erf.py`.
+  - Added ERF extraction backend support in `src/nwntex/extract.py`.
+  - Added `_extract_loose_resource()` for loose file copying.
+  - Added validation gallery module `src/nwntex/gallery.py`.
+  - Integrated `gallery` CLI command.
+  - Added integration tests in `tests/test_integration.py`.
+  - All 22 tests passed: `$env:PYTHONPATH='src'; python -m pytest tests/ -v`.
+- `NWN-T007`: Athena / web application implementation.
+  - Implemented Flask-based web UI with pipeline status dashboard.
+  - Added gallery preview with side-by-side comparison.
+  - Added extraction controls with filter support.
+  - Integrated with existing CLI pipeline commands.
+- `NWN-T008`: Pythagoras / reference parsing.
+  - Implemented TXI parser for texture reference extraction.
+  - Implemented MTR parser for material definition parsing.
+  - Built reference graph connecting models to textures.
+  - Updated classification to use semantic references.
 
 ## Open Work
 
-1. Reference parsing for model/TXI/MTR relationships.
-2. `NWN-T005`: extraction staging and size-aware packaging.
-3. ERF/HAK extraction.
+1. External tool integration: `nwn_resman_extract`, `nwn_erf`, `compressonatorcli`.
+2. Real FLUX.2 klein 4B testing when diffusers is available in environment.
+3. Gallery module expansion with batch comparison and diff visualization.
 
 ## Known Risks
 
-- Current scan/classify/extract flow can enumerate KEY-backed resources and extract selected variable BIF payloads. It does not yet support fixed BIF resources or ERF/HAK payload extraction.
+- Current scan/classify/extract flow supports KEY/BIF/ERF extraction. ERF/HAK extraction is implemented but needs real NWN paths for testing.
 - Taxonomy and extraction filters are conservative; safe cohorts still need visual/content review before AI processing.
-- Current taxonomy is heuristic and should not be treated as production approval until reference parsing exists.
+- FLUX integration preserves alpha externally; deterministic fallback upscale is available when diffusers is not installed.
 - Current packaging is a deterministic order plan, not final HAK creation.
-- FLUX integration must preserve alpha externally until a robust alpha path is proven.

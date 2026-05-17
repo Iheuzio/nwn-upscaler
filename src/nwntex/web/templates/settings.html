@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Settings</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Web Configuration</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">Web Port</label>
+                    <input type="number" id="web-port" class="w-full p-2 border rounded" value="8080">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Web Host</label>
+                    <input type="text" id="web-host" class="w-full p-2 border rounded" value="127.0.0.1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Build Directory</label>
+                    <input type="text" id="build-dir" class="w-full p-2 border rounded" value="build">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Work Directory</label>
+                    <input type="text" id="work-dir" class="w-full p-2 border rounded" value="work">
+                </div>
+            </div>
+            <button onclick="saveWebConfig()" class="mt-4 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Save Web Config</button>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Project Configuration</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">NWN Home</label>
+                    <input type="text" id="nwn-home" class="w-full p-2 border rounded">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">User Home</label>
+                    <input type="text" id="user-home" class="w-full p-2 border rounded">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">HAK Size Limit (bytes)</label>
+                    <input type="number" id="hak-limit" class="w-full p-2 border rounded" value="2147483648">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">NWSync File Limit (bytes)</label>
+                    <input type="number" id="nwsync-limit" class="w-full p-2 border rounded" value="15728640">
+                </div>
+            </div>
+            <button onclick="saveProjectConfig()" class="mt-4 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Save Project Config</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadSettings() {
+    const response = await fetch('/settings/config');
+    const config = await response.json();
+    document.getElementById('web-port').value = config.web_port || 8080;
+    document.getElementById('web-host').value = config.web_host || '127.0.0.1';
+    document.getElementById('build-dir').value = config.build_dir || 'build';
+    document.getElementById('work-dir').value = config.work_dir || 'work';
+
+    const presp = await fetch('/settings/project');
+    const project = await presp.json();
+    document.getElementById('nwn-home').value = project.nwn_home || '';
+    document.getElementById('user-home').value = project.user_home || '';
+}
+
+async function saveWebConfig() {
+    const config = {
+        web_port: parseInt(document.getElementById('web-port').value),
+        web_host: document.getElementById('web-host').value,
+        build_dir: document.getElementById('build-dir').value,
+        work_dir: document.getElementById('work-dir').value
+    };
+    await fetch('/settings/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) });
+    alert('Web configuration saved');
+}
+
+async function saveProjectConfig() {
+    const project = {
+        nwn_home: document.getElementById('nwn-home').value,
+        user_home: document.getElementById('user-home').value,
+        packaging: {
+            hak_size_limit_bytes: parseInt(document.getElementById('hak-limit').value),
+            nwsync_file_limit_bytes: parseInt(document.getElementById('nwsync-limit').value)
+        }
+    };
+    await fetch('/settings/project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(project) });
+    alert('Project configuration saved');
+}
+
+loadSettings();
+</script>
+{% endblock %}

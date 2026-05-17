@@ -29,16 +29,23 @@ This file preserves durable context for the NWN upscaler project. Use it before 
   - `validate`
   - `tools`
   - `pack-plan`
-- `scan` indexes loose resources and top-level NWN containers. Container-internal BIF/KEY/ERF enumeration is intentionally pending a pluggable backend.
-- `scan` can also ingest backend manifests from config or `--backend-manifest`; this is the stable contract for future parser tools.
+  - `extract`
+  - `process` (AI upscale pipeline)
+  - `compress` (DDS compression)
+  - `pack-hak` (HAK packaging)
+  - `gallery` (QA validation gallery)
+- `scan` indexes loose resources and top-level NWN containers. Container-internal BIF/KEY/ERF enumeration is implemented.
 - `scan` natively enumerates KEY table members when `native_key_scan` is enabled, including known texture/material/model restypes.
+- `scan` also enumerates ERF/HAK containers for legacy texturepacks.
 - `classify` generates a bootstrap manifest from runtime winners.
 - `classify` uses ordered conservative taxonomy rules for protected asset classes before defaulting to fixed opaque.
 - `validate` enforces NWN naming, collision, PLT, and size guardrails.
 - `pack-plan` writes deterministic package/load-order plans.
 - `staging.build_stage_plan` provides a library-only handoff for future extraction backends.
-- `extract` extracts selected runtime-winning KEY/BIF-backed resources into a work folder and emits payload size/SHA1.
+- `extract` extracts selected runtime-winning KEY/BIF/ERF-backed resources into a work folder and emits payload size/SHA1.
 - `extract` has filters for class, route, restype, resref prefix/contains, and limit.
+- `process` runs AI upscale pipeline with FLUX.2 klein 4B support and derivative map generation.
+- `gallery` builds HTML validation galleries for QA review.
 
 ## Important Behavior Decisions
 
@@ -58,9 +65,14 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 - `src/nwntex/backends/manifest.py`
 - `src/nwntex/backends/key.py`
 - `src/nwntex/backends/bif.py`
+- `src/nwntex/backends/erf.py`
 - `src/nwntex/extract.py`
+- `src/nwntex/process.py`
+- `src/nwntex/gallery.py`
 - `src/nwntex/validate.py`
 - `src/nwntex/packaging.py`
+- `src/nwntex/pack_hak.py`
+- `src/nwntex/dds_compress.py`
 - `config/project.json`
 - `config/monster_taxonomy.json`
 - `docs/bootstrap-pipeline.md`
@@ -79,11 +91,13 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 - Python is available as `python` 3.11.9; the `py` launcher is not available on PATH.
 - Current taxonomy is expanded but heuristic; model/TXI/MTR reference parsing is still needed before production approval.
 - Current packaging is deterministic ordering only, not real HAK creation.
+- FLUX.2 klein 4B is integrated as optional dependency (`pip install nwn-upscaler[flux]`) with deterministic fallback.
 
 ## Near-Term Next Steps
 
 - Add model/TXI/MTR reference parsing.
 - `NWN-T005`: add size-aware packaging and extraction staging.
+- Test FLUX.2 integration when diffusers is available in the environment.
 
 ## Medium-Term Next Steps
 
@@ -95,7 +109,7 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 ## Testing Baseline
 
 - `$env:PYTHONPATH='src'; python -m unittest discover -s tests`
-- Last run: 19 tests passed.
+- Last run: 22 tests passed (added 3 integration tests).
 
 ## Planning Reminder
 

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "project": "nwn_texture_overhaul",
+  "project_config": "config/project.json",
+  "build_dir": "build",
+  "work_dir": "work",
+  "web_port": 8080,
+  "web_host": "127.0.0.1"
+}

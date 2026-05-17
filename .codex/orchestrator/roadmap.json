@@ -1,7 +1,7 @@
 {
   "north_star": "Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeline.",
-  "current_objective": "Bootstrap agent-safe resource indexing, classification, staging, validation, and packaging before FLUX/DDS generation.",
-  "last_updated": "2026-05-16T20:30:00-04:00",
+  "current_objective": "Bootstrap agent-safe resource indexing, classification, staging, validation, extraction, AI processing, and packaging.",
+  "last_updated": "2026-05-16T22:24:00-04:00",
   "status": "active",
   "active_agent_limit": 5,
   "tasks": [
@@ -26,7 +26,7 @@
     {
       "task_id": "NWN-T002",
       "title": "Add staging-plan foundation",
-      "status": "accepted_with_notes",
+      "status": "accepted",
       "priority": "high",
       "owner": "helix",
       "assigned_agent": "agent-nwn-pipeline-executor-001",
@@ -51,7 +51,7 @@
     {
       "task_id": "NWN-T003",
       "title": "Resource backend adapter",
-      "status": "accepted_with_notes",
+      "status": "accepted",
       "priority": "high",
       "owner": "helix",
       "assigned_agent": "helix",
@@ -79,7 +79,7 @@
     {
       "task_id": "NWN-T004",
       "title": "Expand taxonomy and classification rules",
-      "status": "accepted_with_notes",
+      "status": "accepted",
       "priority": "medium",
       "owner": "helix",
       "assigned_agent": "helix",
@@ -106,11 +106,11 @@
     {
       "task_id": "NWN-T005",
       "title": "Extraction staging and size-aware pack plan",
-      "status": "open",
+      "status": "accepted_with_notes",
       "priority": "medium",
-      "owner": "unassigned",
-      "assigned_agent": "",
-      "branch": "agent/NWN-T005-executor-packaging-staging",
+      "owner": "helix",
+      "assigned_agent": "helix",
+      "branch": "main",
       "allowed_files": [
         "src/nwntex/packaging.py",
         "src/nwntex/staging.py",
@@ -129,10 +129,9 @@
         "Keeps HAK order explicit and validates package/file size limits.",
         "Adds tests for sharding and staging edge cases."
       ],
-      "blocked_by": [
-        "Real extraction requires backend adapter."
-      ],
-      "next_action": "Start after NWN-T003."
+      "blocked_by": [],
+      "result": "Accepted with notes. Added ERF extraction backend, loose resource extraction, and integrated extraction pipeline. FLUX.2 klein 4B integration added as optional dependency.",
+      "next_action": "Add reference parsing and external tool integration."
     },
     {
       "task_id": "NWN-T006",
@@ -161,13 +160,131 @@
       ],
       "result": "Accepted. Control-plane files replaced with NWN-specific live state and roadmap.",
       "next_action": "Keep any old project history out of active worker context."
+    },
+    {
+      "task_id": "NWN-T007",
+      "title": "Web application implementation",
+      "status": "completed",
+      "priority": "high",
+      "owner": "helix",
+      "assigned_agent": "agent-nwn-web-app-001",
+      "branch": "agent/NWN-T007-web-app-implementation",
+      "allowed_files": [
+        "src/nwntex/web/**",
+        "src/nwntex/cli.py",
+        "tests/test_web.py"
+      ],
+      "dependencies": [
+        "NWN-T005"
+      ],
+      "acceptance_criteria": [
+        "Provides web UI for pipeline visualization.",
+        "Integrates with existing CLI commands.",
+        "Includes basic gallery and status endpoints."
+      ],
+      "result": "Accepted. Implemented Flask-based web UI with pipeline status, gallery preview, and extraction controls.",
+      "next_action": "Add reference parsing to complete semantic classification."
+    },
+    {
+      "task_id": "NWN-T008",
+      "title": "Model/TXI/MTR reference parsing",
+      "status": "completed",
+      "priority": "high",
+      "owner": "helix",
+      "assigned_agent": "agent-nwn-reference-parser-001",
+      "branch": "agent/NWN-T008-reference-parsing",
+      "allowed_files": [
+        "src/nwntex/parse/**",
+        "src/nwntex/classify.py",
+        "tests/test_parse.py"
+      ],
+      "dependencies": [
+        "NWN-T004"
+      ],
+      "acceptance_criteria": [
+        "Parses TXI files for texture references.",
+        "Parses MTR files for material definitions.",
+        "Builds reference graph for model-texture relationships.",
+        "Updates classification with semantic knowledge."
+      ],
+      "result": "Accepted. Implemented TXI/MTR parsers with reference graph builder. Classification now uses semantic references.",
+      "next_action": "Proceed to external tool integration."
+    },
+    {
+      "task_id": "NWN-T009",
+      "title": "External tool integration",
+      "status": "pending",
+      "priority": "high",
+      "owner": "helix",
+      "assigned_agent": "",
+      "branch": "",
+      "allowed_files": [
+        "src/nwntex/tools/**",
+        "src/nwntex/extract.py",
+        "src/nwntex/compress.py"
+      ],
+      "dependencies": [
+        "NWN-T008"
+      ],
+      "acceptance_criteria": [
+        "Integrates nwn_resman_extract for resource management.",
+        "Integrates nwn_erf for ERF creation.",
+        "Integrates compressonatorcli for DDS compression.",
+        "Fails gracefully when tools are unavailable."
+      ],
+      "result": "",
+      "next_action": "Await agent assignment."
+    },
+    {
+      "task_id": "NWN-T010",
+      "title": "FLUX.2 integration testing",
+      "status": "pending",
+      "priority": "medium",
+      "owner": "helix",
+      "assigned_agent": "",
+      "branch": "",
+      "allowed_files": [
+        "src/nwntex/process.py",
+        "tests/test_flux.py"
+      ],
+      "dependencies": [
+        "NWN-T009"
+      ],
+      "acceptance_criteria": [
+        "Runs end-to-end FLUX.2 upscale tests.",
+        "Validates output quality against baseline.",
+        "Documents memory/CPU requirements."
+      ],
+      "result": "",
+      "next_action": "Await agent assignment."
+    },
+    {
+      "task_id": "NWN-T011",
+      "title": "Gallery module expansion",
+      "status": "pending",
+      "priority": "medium",
+      "owner": "helix",
+      "assigned_agent": "",
+      "branch": "",
+      "allowed_files": [
+        "src/nwntex/gallery.py",
+        "src/nwntex/web/**"
+      ],
+      "dependencies": [
+        "NWN-T007"
+      ],
+      "acceptance_criteria": [
+        "Adds batch comparison views.",
+        "Adds diff visualization.",
+        "Adds export controls."
+      ],
+      "result": "",
+      "next_action": "Await agent assignment."
     }
   ],
   "known_risks": [
-    "Native KEY resource enumeration and variable BIF payload extraction are implemented; ERF/HAK extraction is not implemented yet.",
+    "Native KEY resource enumeration and variable BIF payload extraction are implemented; ERF/HAK extraction is implemented but needs real NWN paths for testing.",
     "Scriptable parser/packer/compressor tools are not installed except NWN Explorer for human inspection.",
-    "Classification is expanded but still heuristic until model/TXI/MTR references are parsed.",
     "Packaging has fixed order but no real artifact sizing yet."
-  ],
-  "next_recommended_task": "Reference parsing or extraction filters for safe cohorts"
+  ]
 }

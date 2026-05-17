@@ -3,13 +3,15 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .backends.erf import enumerate_erf_resources
 from .backends.key import enumerate_key_resources
 from .backends.manifest import load_backend_resources
 from .config import source_root
 from .model import CONTAINER_EXTENSIONS, Resource, resref_for, restype_for, sha1_file
+from .refgraph import build_ref_graph, enrich_resources_with_refs
 
 
-def scan_project(project: dict[str, Any], *, backend_manifest_paths: list[Path] | None = None) -> dict[str, Any]:
+def scan_project(project: dict[str, Any], *, backend_manifest_paths: list[Path] | None = None, parse_refs: bool = False) -> dict[str, Any]:
     resources: list[Resource] = []
     source_records: list[dict[str, Any]] = []
     allowed = {ext.lower() for ext in project.get("resource_extensions", [])}
@@ -28,6 +30,8 @@ def scan_project(project: dict[str, Any], *, backend_manifest_paths: list[Path] 
             resources.append(_container_placeholder(root, source))
             if source.get("kind") == "key" and project.get("native_key_scan", False):
                 resources.extend(enumerate_key_resources(root, source, allowed_extensions=allowed))
+            elif source.get("kind") == "erf" or root.suffix.lower() in {".erf", ".hak"}:
+                resources.extend(enumerate_erf_resources(root, source, allowed_extensions=allowed))
 
     manifests = [Path(path) for path in project.get("backend_manifests", [])]
     manifests.extend(backend_manifest_paths or [])
@@ -41,11 +45,18 @@ def scan_project(project: dict[str, Any], *, backend_manifest_paths: list[Path] 
     )
 
     winners = resolve_winners(resources)
+    winner_list = [_resource_record(resource, winners) for resource in resources if winners.get(resource.winner_key) == resource]
+    
+    ref_graph = build_ref_graph(winner_list, parse_refs=parse_refs) if parse_refs else None
+    if ref_graph:
+        winner_list = enrich_resources_with_refs(winner_list, ref_graph)
+    
     return {
         "schema": 1,
         "project": project.get("project", "nwn_texture_overhaul"),
         "sources": source_records,
-        "resources": [_resource_record(resource, winners) for resource in resources],
+        "resources": winner_list,
+        "reference_graph": ref_graph.to_dict() if ref_graph else {},
         "summary": _summary(resources, winners, backend_manifest_count=len(existing_manifests)),
     }
 

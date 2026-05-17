@@ -10,13 +10,21 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "nwn-upscaler contributors" }]
-dependencies = []
+dependencies = [
+    "pillow>=10.0.0",
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "flask>=2.0.0",
+    "click>=8.0.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+flux = ["diffusers>=0.28.0", "torch>=2.0.0", "transformers>=4.35.0"]
 
 [project.scripts]
 nwntex = "nwntex.cli:main"
+nwntex-web = "nwntex.web.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

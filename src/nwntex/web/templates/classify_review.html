@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Classify Review{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Classify Review</h1>
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold mb-4">Resources Requiring Review</h3>
+        <div id="review-list">
+            <p class="text-gray-500">Loading resources...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadReviewList() {
+    const response = await fetch('/classify/review');
+    const data = await response.json();
+    document.getElementById('review-list').innerHTML = '<p>Review interface coming soon.</p>';
+}
+loadReviewList();
+</script>
+{% endblock %}

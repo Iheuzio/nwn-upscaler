@@ -6,18 +6,20 @@ from typing import Any
 
 TEXTURE_RESTYPES = {"dds", "tga", "plt"}
 METADATA_RESTYPES = {"mtr", "txi"}
+MODEL_RESTYPES = {"mdl", "mdlx"}
 
 
 def classify_index(index: dict[str, Any], taxonomy: dict[str, Any]) -> dict[str, Any]:
     resources: list[dict[str, Any]] = []
+    ref_graph = index.get("reference_graph", {})
     for resource in index.get("resources", []):
         if not resource.get("is_runtime_winner"):
             continue
-        if resource.get("restype") not in TEXTURE_RESTYPES | METADATA_RESTYPES:
+        if resource.get("restype") not in TEXTURE_RESTYPES | METADATA_RESTYPES | MODEL_RESTYPES:
             continue
         if not _is_valid_manifest_resref(str(resource.get("resref", ""))):
             continue
-        class_name, class_rule = classify_resource(resource, taxonomy)
+        class_name, class_rule = classify_resource(resource, taxonomy, ref_graph)
         resources.append(_manifest_resource(resource, class_name, class_rule))
 
     return {
@@ -35,7 +37,7 @@ def classify_index(index: dict[str, Any], taxonomy: dict[str, Any]) -> dict[str,
     }
 
 
-def classify_resource(resource: dict[str, Any], taxonomy: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+def classify_resource(resource: dict[str, Any], taxonomy: dict[str, Any], ref_graph: dict[str, Any] | None = None) -> tuple[str, dict[str, Any]]:
     restype = f".{resource['restype'].lower()}"
     resref = resource["resref"].lower()
     for name, rule in taxonomy.get("classes", {}).items():
@@ -46,6 +48,12 @@ def classify_resource(resource: dict[str, Any], taxonomy: dict[str, Any]) -> tup
             continue
         return name, rule
 
+    if ref_graph and resource.get("restype") in MODEL_RESTYPES:
+        refs = ref_graph.get("nodes", {}).get(resref, {}).get("references", [])
+        for ref in refs:
+            if ref.get("type") == "texture":
+                return "model_texture_reference", {"automation": "review"}
+    
     default_name = taxonomy.get("default_class", "review_unknown")
     return default_name, {"automation": "review", "map_policy": {}}
 

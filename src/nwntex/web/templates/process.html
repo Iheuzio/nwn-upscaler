@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Process{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Process</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Processing Configuration</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">Target Class</label>
+                    <select id="target-class" class="w-full p-2 border rounded">
+                        <option value="fixed_opaque">Fixed Opaque</option>
+                        <option value="fixed_alpha_cutout">Fixed Alpha Cutout</option>
+                        <option value="eye_emissive">Eye/Emissive</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Target Size</label>
+                    <input type="number" id="target-size" class="w-full p-2 border rounded" value="1024">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">AI Engine</label>
+                    <select id="ai-engine" class="w-full p-2 border rounded">
+                        <option value="flux2_klein_base">FLUX.2 Klein Base</option>
+                        <option value="flux2_klein_distilled">FLUX.2 Klein Distilled</option>
+                        <option value="real_esrgan">Real-ESRGAN (Fallback)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Actions</h3>
+            <div class="space-y-4">
+                <button onclick="queueProcess()" class="w-full bg-blue-500 text-white py-3 rounded hover:bg-blue-600">Queue Processing</button>
+                <button onclick="runProcess()" class="w-full bg-green-500 text-white py-3 rounded hover:bg-green-600">Run Processing</button>
+                <button onclick="refreshProgress()" class="w-full bg-gray-500 text-white py-3 rounded hover:bg-gray-600">Refresh Progress</button>
+            </div>
+
+            <h3 class="text-lg font-semibold mt-6 mb-2">Progress</h3>
+            <div class="bg-gray-50 p-4 rounded">
+                <div class="w-full bg-gray-200 rounded h-4 mb-2">
+                    <div id="progress-bar" class="bg-blue-500 h-4 rounded" style="width: 0%"></div>
+                </div>
+                <span id="progress-text">0 / 0 completed</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function queueProcess() {
+    const payload = {
+        class: document.getElementById('target-class').value,
+        target_size: parseInt(document.getElementById('target-size').value),
+        engine: document.getElementById('ai-engine').value
+    };
+    await fetch('/process/queue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    alert('Processing queued');
+}
+
+async function runProcess() {
+    const payload = {
+        class: document.getElementById('target-class').value,
+        target_size: parseInt(document.getElementById('target-size').value),
+        engine: document.getElementById('ai-engine').value
+    };
+    const response = await fetch('/process/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const result = await response.json();
+    alert('Processing complete: ' + result.processed + ' resources');
+    refreshProgress();
+}
+
+async function refreshProgress() {
+    const response = await fetch('/process/progress');
+    const data = await response.json();
+    const percent = Math.round(data.progress * 100);
+    document.getElementById('progress-bar').style.width = percent + '%';
+    document.getElementById('progress-text').textContent = data.completed + ' / ' + data.total + ' completed';
+}
+
+setInterval(refreshProgress, 5000);
+</script>
+{% endblock %}

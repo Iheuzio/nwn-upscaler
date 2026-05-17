@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Classify{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Classify</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Taxonomy Rules</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">Preset</label>
+                    <select id="taxonomy-preset" class="w-full p-2 border rounded">
+                        <option value="default">Default (Monster-focused)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Custom Rules (JSON)</label>
+                    <textarea id="taxonomy-custom" class="w-full p-2 border rounded" rows="10"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Actions</h3>
+            <div class="space-y-4">
+                <button onclick="runClassify()" class="w-full bg-blue-500 text-white py-3 rounded hover:bg-blue-600">Run Classification</button>
+                <button onclick="loadReview()" class="w-full bg-gray-500 text-white py-3 rounded hover:bg-gray-600">Review Results</button>
+            </div>
+
+            <h3 class="text-lg font-semibold mt-6 mb-2">Summary</h3>
+            <div id="classify-summary" class="bg-gray-50 p-4 rounded">
+                <p class="text-gray-500">Run classification to see results.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function runClassify() {
+    const taxonomy = document.getElementById('taxonomy-preset').value;
+    const custom = document.getElementById('taxonomy-custom').value;
+
+    const payload = { taxonomy };
+    if (custom) {
+        payload.custom_taxonomy = JSON.parse(custom);
+    }
+
+    const response = await fetch('/classify/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const result = await response.json();
+    alert('Classification complete: ' + result.resource_count + ' resources');
+    loadSummary();
+}
+
+async function loadReview() {
+    window.location.href = '/classify/review';
+}
+
+async function loadSummary() {
+    try {
+        const response = await fetch('/scan/report');
+        const report = await response.json();
+        document.getElementById('classify-summary').innerHTML = `
+            <div><span class="font-medium">Resources Classified:</span> ${report.resource_count || 'N/A'}</div>
+        `;
+    } catch (e) {
+        document.getElementById('classify-summary').innerHTML = '<p class="text-gray-500">No classification data available.</p>';
+    }
+}
+</script>
+{% endblock %}

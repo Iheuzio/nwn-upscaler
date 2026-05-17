@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
 from .backends.bif import extract_index_resource
+from .backends.erf import extract_erf_resource_by_index, extract_erf_resource_by_name
 
 
 def extract_manifest_sources(
@@ -35,13 +37,21 @@ def extract_manifest_sources(
         if index_resource is None:
             skipped.append({"winner_key": winner_key, "reason": "missing_index_resource"})
             continue
-        if not index_resource.get("is_container_member"):
-            skipped.append({"winner_key": winner_key, "reason": "not_container_member"})
-            continue
-        if index_resource.get("source_kind") != "key":
-            skipped.append({"winner_key": winner_key, "reason": "unsupported_source_kind"})
-            continue
-        artifacts.append(extract_index_resource(index_resource, output_root=output_root))
+
+        # Extract based on source kind
+        try:
+            if index_resource.get("source_kind") == "key":
+                artifact = extract_index_resource(index_resource, output_root=output_root)
+            elif index_resource.get("source_kind") == "erf":
+                artifact = _extract_erf_resource(index_resource, output_root)
+            elif index_resource.get("source_kind") == "loose":
+                artifact = _extract_loose_resource(index_resource, output_root)
+            else:
+                skipped.append({"winner_key": winner_key, "reason": "unsupported_source_kind"})
+                continue
+            artifacts.append(artifact)
+        except Exception as e:
+            skipped.append({"winner_key": winner_key, "reason": f"extraction_error: {e}"})
 
     return {
         "schema": 1,
@@ -54,6 +64,65 @@ def extract_manifest_sources(
             "artifact_count": len(artifacts),
             "skipped_count": len(skipped),
         },
+    }
+
+
+def _extract_loose_resource(resource: dict[str, Any], output_root: Path) -> dict[str, Any]:
+    """Copy a loose resource to the output directory."""
+    source_path = Path(resource.get("physical_path", ""))
+    resref = resource.get("resref", "")
+    restype = resource.get("restype", "")
+
+    if not source_path.exists():
+        raise FileNotFoundError(f"Source file not found: {source_path}")
+
+    output_path = output_root / f"{resref}.{restype}"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Copy the file
+    import shutil
+
+    shutil.copy2(source_path, output_path)
+
+    import hashlib
+
+    payload = output_path.read_bytes()
+    return {
+        "resref": resref,
+        "restype": restype,
+        "winner_key": f"{resref}.{restype}".lower(),
+        "source_path": str(source_path),
+        "output_path": str(output_path),
+        "size_bytes": len(payload),
+        "sha1": hashlib.sha1(payload).hexdigest(),
+    }
+
+
+def _extract_erf_resource(resource: dict[str, Any], output_root: Path) -> dict[str, Any]:
+    """Extract a resource from an ERF/HAK container."""
+    container_path = Path(resource.get("physical_path", ""))
+    resref = resource.get("resref", "")
+    restype = resource.get("restype", "")
+
+    if not container_path.exists():
+        raise FileNotFoundError(f"ERF container not found: {container_path}")
+
+    payload = extract_erf_resource_by_name(container_path, resref, restype)
+    if payload is None:
+        raise ValueError(f"Resource {resref}.{restype} not found in {container_path}")
+
+    output_path = output_root / f"{resref}.{restype}"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_bytes(payload)
+
+    return {
+        "resref": resref,
+        "restype": restype,
+        "winner_key": f"{resref}.{restype}".lower(),
+        "source_path": str(container_path),
+        "output_path": str(output_path),
+        "size_bytes": len(payload),
+        "sha1": hashlib.sha1(payload).hexdigest(),
     }
 
 

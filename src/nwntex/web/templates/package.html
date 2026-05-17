@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Package{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Package</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Packaging Configuration</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">Output Directory</label>
+                    <input type="text" id="output-dir" class="w-full p-2 border rounded" value="dist">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">HAK Order</label>
+                    <input type="text" id="hak-order" class="w-full p-2 border rounded" value="mx_idx.hak, mx_mtr.hak, mx_mon_a.hak" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Actions</h3>
+            <div class="space-y-4">
+                <button onclick="planPackage()" class="w-full bg-blue-500 text-white py-3 rounded hover:bg-blue-600">Generate Pack Plan</button>
+                <button onclick="buildPackage()" class="w-full bg-green-500 text-white py-3 rounded hover:bg-green-600">Build Packages</button>
+            </div>
+
+            <h3 class="text-lg font-semibold mt-6 mb-2">Package Plan</h3>
+            <div id="package-plan" class="bg-gray-50 p-4 rounded">
+                <p class="text-gray-500">Generate a plan to see packages.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function planPackage() {
+    const response = await fetch('/package/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const plan = await response.json();
+    let html = '<table class="w-full"><tr><th>Name</th><th>Size</th><th>Resources</th></tr>';
+    for (const pkg of plan.packages || []) {
+        html += `<tr><td>${pkg.name}</td><td>${(pkg.size_bytes / 1024 / 1024).toFixed(2)} MB</td><td>${pkg.resource_count || 0}</td></tr>`;
+    }
+    html += '</table>';
+    document.getElementById('package-plan').innerHTML = html;
+}
+
+async function buildPackage() {
+    const payload = { output_dir: document.getElementById('output-dir').value };
+    const response = await fetch('/package/build', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const result = await response.json();
+    alert('Packages built: ' + result.packages.length);
+}
+</script>
+{% endblock %}

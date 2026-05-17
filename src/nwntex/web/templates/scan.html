@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Scan/Inventory{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Scan & Inventory</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Configuration</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">NWN Home</label>
+                    <input type="text" id="nwn-home" class="w-full p-2 border rounded" placeholder="C:/Games/Neverwinter Nights">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">User Home</label>
+                    <input type="text" id="user-home" class="w-full p-2 border rounded" placeholder="%USERPROFILE%/Documents/Neverwinter Nights">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Sources (JSON)</label>
+                    <textarea id="sources" class="w-full p-2 border rounded" rows="5"></textarea>
+                </div>
+            </div>
+            <button onclick="saveConfig()" class="mt-4 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Save Configuration</button>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Actions</h3>
+            <div class="space-y-4">
+                <button onclick="runScan()" class="w-full bg-blue-500 text-white py-3 rounded hover:bg-blue-600">Run Scan</button>
+                <button onclick="refreshReport()" class="w-full bg-gray-500 text-white py-3 rounded hover:bg-gray-600">Refresh Report</button>
+            </div>
+
+            <h3 class="text-lg font-semibold mt-6 mb-2">Scan Report</h3>
+            <div id="scan-report" class="bg-gray-50 p-4 rounded">
+                <p class="text-gray-500">Run scan to see results.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function saveConfig() {
+    const config = {
+        nwn_home: document.getElementById('nwn-home').value,
+        user_home: document.getElementById('user-home').value,
+        sources: document.getElementById('sources').value
+    };
+    await fetch('/settings/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) });
+    alert('Configuration saved');
+}
+
+async function runScan() {
+    const response = await fetch('/scan/run', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const result = await response.json();
+    alert('Scan complete: ' + result.resource_count + ' resources');
+    refreshReport();
+}
+
+async function refreshReport() {
+    const response = await fetch('/scan/report');
+    const report = await response.json();
+    document.getElementById('scan-report').innerHTML = `
+        <div class="grid grid-cols-2 gap-4">
+            <div><span class="font-medium">Total Resources:</span> ${report.resource_count || 'N/A'}</div>
+            <div><span class="font-medium">Winners:</span> ${report.winner_count || 'N/A'}</div>
+            <div><span class="font-medium">BIF Files:</span> ${report.bif_count || 'N/A'}</div>
+            <div><span class="font-medium">KEY Files:</span> ${report.key_count || 'N/A'}</div>
+        </div>
+    `;
+}
+</script>
+{% endblock %}
