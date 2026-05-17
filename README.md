@@ -29,7 +29,7 @@ nwntex scan --config config/project.json --backend-manifest build/backend-member
 nwntex classify --index build/index.json --out build/manifest.json
 nwntex validate --manifest build/manifest.json
 nwntex pack-plan --manifest build/manifest.json --out build/pack-plan.json
-nwntex extract --index build/index.json --manifest build/manifest.json --output-root work/source --out build/extract-report.json
+nwntex extract --index build/index.json --manifest build/manifest.json --output-root work/source --out build/extract-report.json --class fixed_opaque --route auto --limit 25
 ```
 
 If `nwntex` is not on PATH yet, use:

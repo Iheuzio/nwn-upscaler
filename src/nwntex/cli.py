@@ -50,6 +50,12 @@ def main(argv: list[str] | None = None) -> int:
     extract_parser.add_argument("--manifest", default="build/manifest.json")
     extract_parser.add_argument("--output-root", default="work/source")
     extract_parser.add_argument("--out", default="build/extract-report.json")
+    extract_parser.add_argument("--class", dest="classes", action="append", default=[], help="Manifest class to extract.")
+    extract_parser.add_argument("--route", action="append", default=[], help="Recipe route to extract.")
+    extract_parser.add_argument("--restype", action="append", default=[], help="Resource type to extract.")
+    extract_parser.add_argument("--resref-prefix", action="append", default=[], help="Resref prefix filter.")
+    extract_parser.add_argument("--resref-contains", action="append", default=[], help="Resref substring filter.")
+    extract_parser.add_argument("--limit", type=int, help="Maximum selected manifest resources to attempt.")
 
     args = parser.parse_args(argv)
     project = load_json(Path(args.config))
@@ -96,9 +102,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "extract":
         index = load_json(Path(args.index))
         manifest = load_json(Path(args.manifest))
-        report = extract_manifest_sources(index, manifest, output_root=Path(args.output_root))
+        filters = {
+            "classes": args.classes,
+            "routes": args.route,
+            "restypes": args.restype,
+            "resref_prefixes": args.resref_prefix,
+            "resref_contains": args.resref_contains,
+            "limit": args.limit,
+        }
+        report = extract_manifest_sources(index, manifest, output_root=Path(args.output_root), filters=filters)
         write_json(Path(args.out), report)
-        print(f"extracted {report['summary']['artifact_count']} resources; skipped {report['summary']['skipped_count']}")
+        print(
+            f"selected {report['summary']['selected_count']}; "
+            f"extracted {report['summary']['artifact_count']} resources; "
+            f"skipped {report['summary']['skipped_count']}"
+        )
         return 0
 
     return 2

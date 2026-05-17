@@ -142,8 +142,17 @@ These are filename/resource-type heuristics, not final semantic truth. Model/TXI
 `nwntex extract` consumes an index and manifest, then extracts selected runtime-winning KEY/BIF-backed resources:
 
 ```powershell
-python -m nwntex.cli extract --index build/index.json --manifest build/manifest.json --output-root work/source --out build/extract-report.json
+python -m nwntex.cli extract --index build/index.json --manifest build/manifest.json --output-root work/source --out build/extract-report.json --class fixed_opaque --route auto --restype tga --limit 25
 ```
+
+Filter options:
+
+- `--class <name>`: manifest class, repeatable.
+- `--route <name>`: recipe route, repeatable.
+- `--restype <type>`: resource type such as `dds` or `tga`, repeatable.
+- `--resref-prefix <prefix>`: repeatable.
+- `--resref-contains <text>`: repeatable.
+- `--limit <n>`: maximum selected manifest resources to attempt.
 
 Current limitations:
 
@@ -151,12 +160,12 @@ Current limitations:
 - Does not yet support fixed BIF resources.
 - Does not yet support ERF/HAK payload extraction.
 - Writes outputs by `winner_key`, so later normalization stages should move from `work/source` to class-specific working buffers.
+- Filters are applied before extraction and are intended for small safe cohorts.
 
 ## Next Backend Slice
 
 The next useful backend work is:
 
-1. Add extraction filters so small safe cohorts can be pulled without extracting the whole manifest.
-2. Populate size/hash metadata back into a derived index or extraction report.
-3. Add ERF/HAK payload extraction.
-4. Add TXI/MTR/reference parsing.
+1. Populate size/hash metadata back into a derived index or extraction report.
+2. Add ERF/HAK payload extraction.
+3. Add TXI/MTR/reference parsing.

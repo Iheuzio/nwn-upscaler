@@ -148,3 +148,30 @@ Risks Remaining:
 Next Action:
 - Add reference parsing or extraction filters for small safe cohorts.
 
+## Audit Entry - 2026-05-16 21:35 -04:00
+
+Task: Safe-cohort extraction filters.
+
+Agent: Helix manager.
+
+Verdict: accepted.
+
+Evidence Reviewed:
+- `src/nwntex/extract.py`
+- `src/nwntex/cli.py`
+- `tests/test_extract.py`
+- `docs/bootstrap-pipeline.md`
+- Real extraction report `build/extract-filter-smoke.json`
+
+Findings:
+- Added extraction filters for manifest class, recipe route, restype, resref prefix, resref substring, and limit.
+- Added test coverage for filtered extraction and selected-count reporting.
+- Real smoke extraction succeeded with `--class fixed_opaque --route auto --restype tga --limit 5`, extracting five resources from `xp1_textures.bif`.
+
+Risks Remaining:
+- Filters reduce blast radius but do not replace semantic reference parsing or visual QA.
+- Extraction still writes raw source payloads only; normalization/upscale stages are not implemented.
+
+Next Action:
+- Add model/TXI/MTR reference parsing.
+

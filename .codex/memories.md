@@ -38,6 +38,7 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 - `pack-plan` writes deterministic package/load-order plans.
 - `staging.build_stage_plan` provides a library-only handoff for future extraction backends.
 - `extract` extracts selected runtime-winning KEY/BIF-backed resources into a work folder and emits payload size/SHA1.
+- `extract` has filters for class, route, restype, resref prefix/contains, and limit.
 
 ## Important Behavior Decisions
 
@@ -82,7 +83,6 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 ## Near-Term Next Steps
 
 - Add model/TXI/MTR reference parsing.
-- Add extraction filters so small safe cohorts can be extracted without pulling the whole manifest.
 - `NWN-T005`: add size-aware packaging and extraction staging.
 
 ## Medium-Term Next Steps
@@ -95,7 +95,7 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 ## Testing Baseline
 
 - `$env:PYTHONPATH='src'; python -m unittest discover -s tests`
-- Last run: 18 tests passed.
+- Last run: 19 tests passed.
 
 ## Planning Reminder
 

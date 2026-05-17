@@ -18,7 +18,7 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
 
 ## Current Priorities
 
-1. Add model/TXI/MTR reference parsing or extraction filters for safe cohorts.
+1. Add model/TXI/MTR reference parsing.
 2. Preserve the deep research report's manifest-first architecture: scan, classify, stage, extract, normalize, upscale, derive maps, write MTR/TXI, compress DDS, validate, pack, smoke test.
 3. Keep PLT, TXI-heavy, alpha/translucent, VFX, and existing material assets guarded by review/manual routes.
 4. Keep no-UI CLI verification and tests as the first-class validation path for future agents.
@@ -36,6 +36,7 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
 - `scan` can ingest optional backend manifests from config or `--backend-manifest`, allowing parser tools to feed container-member records into the existing index schema.
 - Native KEY table enumeration is enabled and currently indexes base-game container members without extracting payload bytes.
 - `extract` can extract selected runtime-winning KEY/BIF-backed resources into a work folder and reports payload size/SHA1.
+- `extract` supports class, route, restype, resref prefix/contains, and limit filters for small safe cohorts.
 - Taxonomy now routes PLT, VFX/procedural, existing material-stack, eye/emissive, alpha-cutout, translucent, metadata, and fixed opaque resources separately.
 
 ## External Tools
@@ -65,12 +66,13 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
 ## Open Work
 
 1. Reference parsing for model/TXI/MTR relationships.
-2. Extraction filters for small safe cohorts.
-3. `NWN-T005`: extraction staging and size-aware packaging.
+2. `NWN-T005`: extraction staging and size-aware packaging.
+3. ERF/HAK extraction.
 
 ## Known Risks
 
 - Current scan/classify/extract flow can enumerate KEY-backed resources and extract selected variable BIF payloads. It does not yet support fixed BIF resources or ERF/HAK payload extraction.
+- Taxonomy and extraction filters are conservative; safe cohorts still need visual/content review before AI processing.
 - Current taxonomy is heuristic and should not be treated as production approval until reference parsing exists.
 - Current packaging is a deterministic order plan, not final HAK creation.
 - FLUX integration must preserve alpha externally until a robust alpha path is proven.
