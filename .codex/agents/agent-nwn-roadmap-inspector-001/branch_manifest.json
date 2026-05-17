@@ -1,0 +1,7 @@
+{
+  "branch": "agent/NWN-T001-inspector-roadmap-alignment",
+  "base_branch": "main",
+  "merge_target": "main",
+  "expected_touched_files": [],
+  "notes": "Read-only inspector. No file writes authorized."
+}

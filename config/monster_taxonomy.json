@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "default_class": "review_unknown",
+  "classes": {
+    "fixed_opaque": {
+      "automation": "auto",
+      "extensions": [".dds", ".tga"],
+      "requires_alpha_review": false,
+      "map_policy": {
+        "normal": "auto",
+        "roughness": "auto",
+        "specular": "conservative",
+        "height": "skip",
+        "illumination": "skip"
+      }
+    },
+    "fixed_alpha_cutout": {
+      "automation": "review",
+      "extensions": [".dds", ".tga"],
+      "name_contains": ["wing", "hair", "feather", "web", "membrane"],
+      "requires_alpha_review": true,
+      "map_policy": {
+        "normal": "skip",
+        "roughness": "skip",
+        "specular": "skip",
+        "height": "skip",
+        "illumination": "skip"
+      }
+    },
+    "plt_tintable": {
+      "automation": "manual_special",
+      "extensions": [".plt"],
+      "notes": "Layer-aware PLT workflow only; do not treat as RGB diffuse."
+    },
+    "material_metadata": {
+      "automation": "review",
+      "extensions": [".mtr", ".txi"],
+      "notes": "Preserve existing render semantics."
+    }
+  }
+}

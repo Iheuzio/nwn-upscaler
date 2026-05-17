@@ -1,0 +1,38 @@
+{
+  "task_id": "NWN-T001",
+  "agent_id": "agent-nwn-roadmap-inspector-001",
+  "agent_role": "inspector",
+  "branch": "agent/NWN-T001-inspector-roadmap-alignment",
+  "objective": "Audit current repository and orchestrator state against the NWN deep research report and identify stale context, missing roadmap entries, unsafe assumptions, and next agent-ready tasks.",
+  "allowed_files": [],
+  "forbidden_files": ["**/*"],
+  "inputs": [
+    ".codex/deep-research-report.md",
+    ".codex/memories.md",
+    ".codex/orchestrator/state.md",
+    ".codex/orchestrator/roadmap.md",
+    ".codex/orchestrator/roadmap.json",
+    ".codex/orchestrator/agent_registry.json",
+    ".codex/orchestrator/dispatch_queue.json",
+    "README.md",
+    "docs/bootstrap-pipeline.md",
+    "config/project.json",
+    "config/monster_taxonomy.json",
+    "src/nwntex",
+    "tests"
+  ],
+  "expected_outputs": [
+    "A report summarizing current repo state, stale inherited orchestrator context, roadmap gaps, and recommended next tasks."
+  ],
+  "acceptance_criteria": [
+    "Does not modify files.",
+    "Identifies at least three concrete roadmap/control-plane corrections if present.",
+    "Proposes bounded future worker tasks with non-overlapping write scopes.",
+    "Separates verified facts from recommendations."
+  ],
+  "test_requirements": [
+    "No tests required; read-only inspection. If commands are run, report exact commands."
+  ],
+  "budget": "Inspect only targeted files and summarize; avoid broad full-file ingestion unless needed.",
+  "deadline_or_timeout": "single turn"
+}

@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+TEXTURE_RESTYPES = {"dds", "tga", "plt"}
+METADATA_RESTYPES = {"mtr", "txi"}
+
+
+def classify_index(index: dict[str, Any], taxonomy: dict[str, Any]) -> dict[str, Any]:
+    resources: list[dict[str, Any]] = []
+    for resource in index.get("resources", []):
+        if not resource.get("is_runtime_winner"):
+            continue
+        if resource.get("restype") not in TEXTURE_RESTYPES | METADATA_RESTYPES:
+            continue
+        class_name, class_rule = classify_resource(resource, taxonomy)
+        resources.append(_manifest_resource(resource, class_name, class_rule))
+
+    return {
+        "schema": 1,
+        "project": index.get("project", "nwn_texture_overhaul"),
+        "build_id": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
+        "defaults": {
+            "target_res_default": 1024,
+            "target_res_hero": 2048,
+            "diffuse_format": "dds",
+            "mipmaps": True,
+            "review_threshold": 0.82,
+        },
+        "resources": resources,
+    }
+
+
+def classify_resource(resource: dict[str, Any], taxonomy: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    restype = f".{resource['restype'].lower()}"
+    resref = resource["resref"].lower()
+    for name, rule in taxonomy.get("classes", {}).items():
+        extensions = {item.lower() for item in rule.get("extensions", [])}
+        if extensions and restype not in extensions:
+            continue
+        name_contains = [item.lower() for item in rule.get("name_contains", [])]
+        if name_contains and not any(token in resref for token in name_contains):
+            continue
+        return name, rule
+
+    default_name = taxonomy.get("default_class", "review_unknown")
+    return default_name, {"automation": "review", "map_policy": {}}
+
+
+def _manifest_resource(resource: dict[str, Any], class_name: str, class_rule: dict[str, Any]) -> dict[str, Any]:
+    route = class_rule.get("automation", "review")
+    restype = resource["restype"].lower()
+    resref = resource["resref"].lower()
+    outputs = _outputs_for(resref, restype, class_name, class_rule)
+    return {
+        "resref": resref,
+        "restype": restype,
+        "source": {
+            "winner_from": resource["source_id"],
+            "physical_path": resource["physical_path"],
+            "sha1": resource.get("sha1"),
+        },
+        "class": class_name,
+        "recipe": {
+            "route": route,
+            "upscale_engine": "flux2_klein_base" if route == "auto" else "manual_or_review",
+            "prompt_profile": "nwn_creature_texture",
+            "alpha_policy": "preserve_external",
+            "map_policy": class_rule.get("map_policy", {}),
+            "compression": _compression_for(class_name),
+        },
+        "outputs": outputs,
+        "qa": {
+            "state": "pending" if route != "manual_special" else "manual_special",
+            "gallery_scene": None,
+            "reviewer": None,
+        },
+    }
+
+
+def _outputs_for(resref: str, restype: str, class_name: str, class_rule: dict[str, Any]) -> dict[str, str]:
+    if restype not in TEXTURE_RESTYPES:
+        return {}
+    if class_name == "plt_tintable":
+        return {}
+    outputs = {"diffuse": f"{resref}.dds"}
+    map_policy = class_rule.get("map_policy", {})
+    suffixes = {"normal": "_n", "roughness": "_r", "specular": "_s", "height": "_h", "illumination": "_i"}
+    for map_name, policy in map_policy.items():
+        if policy in {"auto", "conservative"}:
+            outputs[map_name] = f"{_aux_resref(resref, suffixes[map_name])}.dds"
+    return outputs
+
+
+def _aux_resref(resref: str, suffix: str) -> str:
+    return f"{resref[: 16 - len(suffix)]}{suffix}"
+
+
+def _compression_for(class_name: str) -> dict[str, str]:
+    if class_name == "fixed_alpha_cutout":
+        return {"diffuse": "bc3"}
+    return {
+        "diffuse": "bc1",
+        "normal": "bc5",
+        "roughness": "bc4",
+        "specular": "bc4",
+        "height": "bc4",
+        "illumination": "bc3",
+    }

@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "project": "nwn_texture_overhaul",
+  "nwn_home": "C:/Program Files (x86)/Steam/steamapps/common/Neverwinter Nights",
+  "user_home": "%USERPROFILE%/Documents/Neverwinter Nights",
+  "sources": [
+    {
+      "id": "nwn_base_key",
+      "kind": "key",
+      "path": "data/nwn_base.key",
+      "priority": 100
+    },
+    {
+      "id": "nwn_retail_key",
+      "kind": "key",
+      "path": "data/nwn_retail.key",
+      "priority": 110
+    },
+    {
+      "id": "ee_data_bifs",
+      "kind": "bif",
+      "path": "data/*.bif",
+      "priority": 130
+    },
+    {
+      "id": "legacy_textures_tpa",
+      "kind": "erf",
+      "path": "texturepacks/textures_tpa.erf",
+      "priority": 140
+    },
+    {
+      "id": "legacy_tiles_tpa",
+      "kind": "erf",
+      "path": "texturepacks/tiles_tpa.erf",
+      "priority": 150
+    },
+    {
+      "id": "legacy_xp1_tex_tpa",
+      "kind": "erf",
+      "path": "texturepacks/xp1_tex_tpa.erf",
+      "priority": 160
+    },
+    {
+      "id": "legacy_xp2_tex_tpa",
+      "kind": "erf",
+      "path": "texturepacks/xp2_tex_tpa.erf",
+      "priority": 170
+    },
+    {
+      "id": "install_ovr",
+      "kind": "loose",
+      "path": "ovr",
+      "priority": 400
+    },
+    {
+      "id": "user_development",
+      "kind": "loose",
+      "base": "user_home",
+      "path": "development",
+      "priority": 500
+    },
+    {
+      "id": "user_override",
+      "kind": "loose",
+      "base": "user_home",
+      "path": "override",
+      "priority": 600
+    }
+  ],
+  "resource_extensions": [
+    ".dds",
+    ".tga",
+    ".plt",
+    ".txi",
+    ".mtr",
+    ".mdl",
+    ".2da",
+    ".erf",
+    ".hak",
+    ".bif",
+    ".key"
+  ],
+  "packaging": {
+    "hak_size_limit_bytes": 2147483648,
+    "nwsync_file_limit_bytes": 15728640,
+    "hak_order": [
+      "mx_idx.hak",
+      "mx_mtr.hak",
+      "mx_mon_a.hak",
+      "mx_mon_b.hak",
+      "mx_mon_c.hak",
+      "mx_2kopt.hak",
+      "mx_qa.hak"
+    ]
+  },
+  "tools": {
+    "nwnexplorer": "tools/external/nwnexplorer/nwnexplorer.exe",
+    "nwn_resman_extract": "nwn_resman_extract",
+    "nwn_erf": "nwn_erf",
+    "compressonator": "compressonatorcli"
+  }
+}

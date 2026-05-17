@@ -1,0 +1,44 @@
+{
+  "task_id": "NWN-T002",
+  "agent_id": "agent-nwn-pipeline-executor-001",
+  "agent_role": "executor",
+  "branch": "agent/NWN-T002-executor-resource-backend-slice",
+  "objective": "Implement one narrow resource-backend foundation slice that improves future container-member enumeration or extraction planning while preserving the current manifest-first CLI architecture.",
+  "allowed_files": [
+    "src/nwntex/**",
+    "tests/**",
+    "docs/**",
+    "README.md"
+  ],
+  "forbidden_files": [
+    ".codex/orchestrator/**",
+    ".codex/agents/**",
+    "tools/external/**"
+  ],
+  "inputs": [
+    ".codex/deep-research-report.md",
+    ".codex/memories.md",
+    "README.md",
+    "docs/bootstrap-pipeline.md",
+    "config/project.json",
+    "config/monster_taxonomy.json",
+    "src/nwntex",
+    "tests"
+  ],
+  "expected_outputs": [
+    "A small code/docs/test improvement within the allowed files.",
+    "A report with changed files, commands run, tests run, risks, and open questions."
+  ],
+  "acceptance_criteria": [
+    "Preserves existing CLI behavior.",
+    "Adds or updates tests for any behavior change.",
+    "Does not attempt full BIF/KEY parsing unless a reliable local tool/library already exists.",
+    "Keeps extraction/container parsing backend pluggable.",
+    "Does not change public schema without documenting it."
+  ],
+  "test_requirements": [
+    "$env:PYTHONPATH='src'; python -m unittest discover -s tests"
+  ],
+  "budget": "One narrow implementation slice only.",
+  "deadline_or_timeout": "single turn"
+}

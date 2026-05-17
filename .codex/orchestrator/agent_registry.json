@@ -1,15 +1,30 @@
 {
   "agents": [
     {
-      "agent_id": "",
-      "task_id": "",
-      "role": "",
-      "branch": "",
-      "status": "",
-      "spawned_at": "",
-      "destroyed_at": "",
-      "result": "",
-      "report": ""
+      "agent_id": "agent-nwn-roadmap-inspector-001",
+      "runtime_agent_id": "019e3348-a158-76c3-9e5f-cc0ff8b59311",
+      "nickname": "McClintock",
+      "task_id": "NWN-T001",
+      "role": "inspector",
+      "branch": "agent/NWN-T001-inspector-roadmap-alignment",
+      "status": "destroyed",
+      "spawned_at": "2026-05-16T20:14:29-04:00",
+      "destroyed_at": "2026-05-16T20:30:00-04:00",
+      "result": "accepted",
+      "report": ".codex/agents/agent-nwn-roadmap-inspector-001/.codex/report.md"
+    },
+    {
+      "agent_id": "agent-nwn-pipeline-executor-001",
+      "runtime_agent_id": "019e3348-a1a2-7363-8cbf-cf3d55620ead",
+      "nickname": "Meitner",
+      "task_id": "NWN-T002",
+      "role": "executor",
+      "branch": "agent/NWN-T002-executor-resource-backend-slice",
+      "status": "destroyed",
+      "spawned_at": "2026-05-16T20:14:29-04:00",
+      "destroyed_at": "2026-05-16T20:30:00-04:00",
+      "result": "accepted_with_notes",
+      "report": ".codex/agents/agent-nwn-pipeline-executor-001/.codex/report.md"
     }
   ]
 }

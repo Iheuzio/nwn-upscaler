@@ -1,17 +1,46 @@
 {
   "queue": [
     {
-      "task_id": "",
+      "task_id": "NWN-T003",
       "agent_id": "",
-      "status": "",
-      "priority": "",
+      "status": "open",
+      "priority": "high",
       "assigned_at": "",
       "completed_at": "",
-      "description": "",
+      "description": "Add a pluggable resource backend adapter for container-member enumeration.",
       "acceptance_criteria": [
+        "Normalizes container-member records into the existing index schema.",
+        "Keeps placeholder behavior when backend tools are missing.",
+        "Adds fixture-based tests."
+      ]
+    },
+    {
+      "task_id": "NWN-T004",
+      "agent_id": "",
+      "status": "open",
+      "priority": "medium",
+      "assigned_at": "",
+      "completed_at": "",
+      "description": "Expand report-driven taxonomy and validation rules.",
+      "acceptance_criteria": [
+        "Adds guarded routes for translucent, VFX/TXI, emissive, existing-material, and PLT special cases.",
+        "Adds classification and validation tests.",
+        "Does not over-automate protected classes."
+      ]
+    },
+    {
+      "task_id": "NWN-T005",
+      "agent_id": "",
+      "status": "open",
+      "priority": "medium",
+      "assigned_at": "",
+      "completed_at": "",
+      "description": "Add extraction staging and size-aware pack planning.",
+      "acceptance_criteria": [
+        "Stages selected manifest resources deterministically.",
+        "Estimates package sizes.",
+        "Keeps HAK/userpatch order explicit."
       ]
     }
   ]
 }
-
-    

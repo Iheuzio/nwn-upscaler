@@ -1,0 +1,12 @@
+{
+  "branch": "agent/NWN-T002-executor-resource-backend-slice",
+  "base_branch": "main",
+  "merge_target": "main",
+  "expected_touched_files": [
+    "src/nwntex/**",
+    "tests/**",
+    "docs/**",
+    "README.md"
+  ],
+  "notes": "Executor may edit only the listed source/docs/test files. Orchestrator files are manager-owned."
+}
