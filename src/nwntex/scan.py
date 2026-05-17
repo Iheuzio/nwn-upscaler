@@ -3,11 +3,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .backends.key import enumerate_key_resources
+from .backends.manifest import load_backend_resources
 from .config import source_root
 from .model import CONTAINER_EXTENSIONS, Resource, resref_for, restype_for, sha1_file
 
 
-def scan_project(project: dict[str, Any]) -> dict[str, Any]:
+def scan_project(project: dict[str, Any], *, backend_manifest_paths: list[Path] | None = None) -> dict[str, Any]:
     resources: list[Resource] = []
     source_records: list[dict[str, Any]] = []
     allowed = {ext.lower() for ext in project.get("resource_extensions", [])}
@@ -24,6 +26,19 @@ def scan_project(project: dict[str, Any]) -> dict[str, Any]:
             resources.extend(_scan_loose(root, source, allowed))
         elif root.is_file() and root.suffix.lower() in CONTAINER_EXTENSIONS:
             resources.append(_container_placeholder(root, source))
+            if source.get("kind") == "key" and project.get("native_key_scan", False):
+                resources.extend(enumerate_key_resources(root, source, allowed_extensions=allowed))
+
+    manifests = [Path(path) for path in project.get("backend_manifests", [])]
+    manifests.extend(backend_manifest_paths or [])
+    existing_manifests = _dedupe_existing_paths(manifests)
+    resources.extend(
+        load_backend_resources(
+            existing_manifests,
+            source_records=source_records,
+            allowed_extensions=allowed,
+        )
+    )
 
     winners = resolve_winners(resources)
     return {
@@ -31,7 +46,7 @@ def scan_project(project: dict[str, Any]) -> dict[str, Any]:
         "project": project.get("project", "nwn_texture_overhaul"),
         "sources": source_records,
         "resources": [_resource_record(resource, winners) for resource in resources],
-        "summary": _summary(resources, winners),
+        "summary": _summary(resources, winners, backend_manifest_count=len(existing_manifests)),
     }
 
 
@@ -100,6 +115,20 @@ def _has_glob(path: Path) -> bool:
     return any(token in str(path) for token in ("*", "?", "["))
 
 
+def _dedupe_existing_paths(paths: list[Path]) -> list[Path]:
+    seen: set[Path] = set()
+    existing: list[Path] = []
+    for path in paths:
+        if not path.exists():
+            continue
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        existing.append(path)
+    return existing
+
+
 def _source_record(source: dict[str, Any], root: Path) -> dict[str, Any]:
     exists = root.exists()
     if _has_glob(root):
@@ -115,7 +144,7 @@ def _source_record(source: dict[str, Any], root: Path) -> dict[str, Any]:
 
 def _resource_record(resource: Resource, winners: dict[str, Resource]) -> dict[str, Any]:
     winner = winners.get(resource.winner_key)
-    return {
+    record = {
         "resref": resource.resref,
         "restype": resource.restype,
         "source_id": resource.source_id,
@@ -129,9 +158,18 @@ def _resource_record(resource: Resource, winners: dict[str, Resource]) -> dict[s
         "is_runtime_winner": winner == resource,
         "is_container_member": resource.is_container_member,
     }
+    if resource.container_path is not None:
+        record["container_path"] = resource.container_path
+    if resource.container_index is not None:
+        record["container_index"] = resource.container_index
+    if resource.resource_index is not None:
+        record["resource_index"] = resource.resource_index
+    if resource.resource_id is not None:
+        record["resource_id"] = resource.resource_id
+    return record
 
 
-def _summary(resources: list[Resource], winners: dict[str, Resource]) -> dict[str, Any]:
+def _summary(resources: list[Resource], winners: dict[str, Resource], *, backend_manifest_count: int = 0) -> dict[str, Any]:
     collisions: dict[str, int] = {}
     for resource in resources:
         collisions[resource.winner_key] = collisions.get(resource.winner_key, 0) + 1
@@ -140,4 +178,7 @@ def _summary(resources: list[Resource], winners: dict[str, Resource]) -> dict[st
         "winner_count": len(winners),
         "collision_count": sum(1 for count in collisions.values() if count > 1),
         "container_count": sum(1 for item in resources if item.restype in {"erf", "hak", "bif", "key"}),
+        "container_member_count": sum(1 for item in resources if item.is_container_member),
+        "backend_manifest_count": backend_manifest_count,
+        "native_key_member_count": sum(1 for item in resources if item.is_container_member and item.source_kind == "key"),
     }

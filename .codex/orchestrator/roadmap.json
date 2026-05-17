@@ -51,11 +51,11 @@
     {
       "task_id": "NWN-T003",
       "title": "Resource backend adapter",
-      "status": "open",
+      "status": "accepted_with_notes",
       "priority": "high",
-      "owner": "unassigned",
-      "assigned_agent": "",
-      "branch": "agent/NWN-T003-executor-resource-backend-adapter",
+      "owner": "helix",
+      "assigned_agent": "helix",
+      "branch": "main",
       "allowed_files": [
         "src/nwntex/scan.py",
         "src/nwntex/backends/**",
@@ -72,19 +72,18 @@
         "Keeps top-level container placeholder behavior when backend tools are missing.",
         "Adds fixture-based tests for backend output normalization."
       ],
-      "blocked_by": [
-        "Choose scriptable backend: neverwinter.nim, nwn-lib, NWNFileFormats, or fixture-first adapter."
-      ],
-      "next_action": "Spawn a focused researcher/executor after backend choice."
+      "blocked_by": [],
+      "result": "Accepted with notes. Added fixture-first backend manifest ingestion, CLI support, native KEY table enumeration, and variable BIF payload extraction for selected manifest resources.",
+      "next_action": "Add extraction filters and proceed to taxonomy expansion."
     },
     {
       "task_id": "NWN-T004",
       "title": "Expand taxonomy and classification rules",
-      "status": "open",
+      "status": "accepted_with_notes",
       "priority": "medium",
-      "owner": "unassigned",
-      "assigned_agent": "",
-      "branch": "agent/NWN-T004-executor-taxonomy-expansion",
+      "owner": "helix",
+      "assigned_agent": "helix",
+      "branch": "main",
       "allowed_files": [
         "config/monster_taxonomy.json",
         "src/nwntex/classify.py",
@@ -101,7 +100,8 @@
         "Does not over-automate classes that require review."
       ],
       "blocked_by": [],
-      "next_action": "Implement after resource fixtures exist or with synthetic fixtures."
+      "result": "Accepted with notes. Added ordered filename/resource-type taxonomy for VFX/procedural, existing material stack, eye/emissive, alpha-cutout, translucent, PLT, metadata, and fixed opaque assets.",
+      "next_action": "Add model/TXI/MTR reference parsing before treating heuristic classifications as production approvals."
     },
     {
       "task_id": "NWN-T005",
@@ -164,10 +164,10 @@
     }
   ],
   "known_risks": [
-    "Container-member enumeration is not implemented yet.",
+    "Native KEY resource enumeration and variable BIF payload extraction are implemented; ERF/HAK extraction is not implemented yet.",
     "Scriptable parser/packer/compressor tools are not installed except NWN Explorer for human inspection.",
-    "Classification is still bootstrap-minimal.",
+    "Classification is expanded but still heuristic until model/TXI/MTR references are parsed.",
     "Packaging has fixed order but no real artifact sizing yet."
   ],
-  "next_recommended_task": "NWN-T003"
+  "next_recommended_task": "Reference parsing or extraction filters for safe cohorts"
 }

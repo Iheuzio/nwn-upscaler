@@ -18,7 +18,7 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
 
 ## Current Priorities
 
-1. Add a scriptable container-member enumeration/extraction backend before attempting FLUX or DDS generation.
+1. Add model/TXI/MTR reference parsing or extraction filters for safe cohorts.
 2. Preserve the deep research report's manifest-first architecture: scan, classify, stage, extract, normalize, upscale, derive maps, write MTR/TXI, compress DDS, validate, pack, smoke test.
 3. Keep PLT, TXI-heavy, alpha/translucent, VFX, and existing material assets guarded by review/manual routes.
 4. Keep no-UI CLI verification and tests as the first-class validation path for future agents.
@@ -33,6 +33,10 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
 - `validate` checks NWN naming/collision/PLT guardrails.
 - `pack-plan` writes deterministic HAK/userpatch ordering plans.
 - `staging.build_stage_plan` groups manifest resources by source and marks loose resources as ready, container-backed resources as needing a backend, and unresolved entries explicitly.
+- `scan` can ingest optional backend manifests from config or `--backend-manifest`, allowing parser tools to feed container-member records into the existing index schema.
+- Native KEY table enumeration is enabled and currently indexes base-game container members without extracting payload bytes.
+- `extract` can extract selected runtime-winning KEY/BIF-backed resources into a work folder and reports payload size/SHA1.
+- Taxonomy now routes PLT, VFX/procedural, existing material-stack, eye/emissive, alpha-cutout, translucent, metadata, and fixed opaque resources separately.
 
 ## External Tools
 
@@ -49,16 +53,24 @@ Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeli
   - Added `tests/test_staging.py`.
   - Updated `README.md` and `docs/bootstrap-pipeline.md`.
   - Tests passed: `$env:PYTHONPATH='src'; python -m unittest discover -s tests`.
+- `NWN-T003`: Helix manager with Ohm read-only review.
+  - Added fixture-first backend manifest ingestion.
+  - Added CLI `--backend-manifest` support.
+  - Added BOM-tolerant JSON loading for backend/tool output.
+  - Added native KEY table enumeration for known NWN resource types.
+  - Added variable BIF payload extraction and `nwntex extract`.
+  - Added tests for backend ingestion, priority resolution, dedupe, BOM tolerance, and unknown source rejection.
+  - Tests passed: `$env:PYTHONPATH='src'; python -m unittest discover -s tests`.
 
 ## Open Work
 
-1. `NWN-T003`: resource backend adapter.
-2. `NWN-T004`: taxonomy and classification expansion.
+1. Reference parsing for model/TXI/MTR relationships.
+2. Extraction filters for small safe cohorts.
 3. `NWN-T005`: extraction staging and size-aware packaging.
 
 ## Known Risks
 
-- Current scan/classify output tops out at container placeholders for base game assets; no internal BIF/KEY/ERF texture members are indexed yet.
-- Current taxonomy is intentionally minimal and should not be treated as production classification.
+- Current scan/classify/extract flow can enumerate KEY-backed resources and extract selected variable BIF payloads. It does not yet support fixed BIF resources or ERF/HAK payload extraction.
+- Current taxonomy is heuristic and should not be treated as production approval until reference parsing exists.
 - Current packaging is a deterministic order plan, not final HAK creation.
 - FLUX integration must preserve alpha externally until a robust alpha path is proven.

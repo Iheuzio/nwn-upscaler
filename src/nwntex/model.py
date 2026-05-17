@@ -22,6 +22,10 @@ class Resource:
     size_bytes: int
     sha1: str | None
     is_container_member: bool = False
+    container_path: str | None = None
+    container_index: int | None = None
+    resource_index: int | None = None
+    resource_id: int | None = None
 
     @property
     def winner_key(self) -> str:

@@ -80,6 +80,8 @@
     ".bif",
     ".key"
   ],
+  "native_key_scan": true,
+  "backend_manifests": [],
   "packaging": {
     "hak_size_limit_bytes": 2147483648,
     "nwsync_file_limit_bytes": 15728640,

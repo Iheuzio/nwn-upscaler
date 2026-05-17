@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .classify import classify_index
 from .config import load_json, write_json
+from .extract import extract_manifest_sources
 from .packaging import build_pack_plan
 from .scan import scan_project
 from .tools import tool_report
@@ -20,6 +21,12 @@ def main(argv: list[str] | None = None) -> int:
 
     scan_parser = subparsers.add_parser("scan", parents=[common], help="Build a deterministic resource index.")
     scan_parser.add_argument("--out", default="build/index.json")
+    scan_parser.add_argument(
+        "--backend-manifest",
+        action="append",
+        default=[],
+        help="JSON manifest emitted by a container enumeration backend. Can be repeated.",
+    )
 
     classify_parser = subparsers.add_parser(
         "classify", parents=[common], help="Generate a processing manifest from an index."
@@ -38,11 +45,17 @@ def main(argv: list[str] | None = None) -> int:
     pack_parser.add_argument("--manifest", default="build/manifest.json")
     pack_parser.add_argument("--out", default="build/pack-plan.json")
 
+    extract_parser = subparsers.add_parser("extract", parents=[common], help="Extract manifest sources into a work folder.")
+    extract_parser.add_argument("--index", default="build/index.json")
+    extract_parser.add_argument("--manifest", default="build/manifest.json")
+    extract_parser.add_argument("--output-root", default="work/source")
+    extract_parser.add_argument("--out", default="build/extract-report.json")
+
     args = parser.parse_args(argv)
     project = load_json(Path(args.config))
 
     if args.command == "scan":
-        index = scan_project(project)
+        index = scan_project(project, backend_manifest_paths=[Path(path) for path in args.backend_manifest])
         write_json(Path(args.out), index)
         print(f"indexed {index['summary']['resource_count']} resources; {index['summary']['winner_count']} winners")
         return 0
@@ -79,6 +92,14 @@ def main(argv: list[str] | None = None) -> int:
         _print_issues(issues)
         print(f"wrote package plan with {len(plan['packages'])} packages")
         return 1 if any(issue["level"] == "error" for issue in issues) else 0
+
+    if args.command == "extract":
+        index = load_json(Path(args.index))
+        manifest = load_json(Path(args.manifest))
+        report = extract_manifest_sources(index, manifest, output_root=Path(args.output_root))
+        write_json(Path(args.out), report)
+        print(f"extracted {report['summary']['artifact_count']} resources; skipped {report['summary']['skipped_count']}")
+        return 0
 
     return 2
 

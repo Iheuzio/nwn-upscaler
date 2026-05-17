@@ -2,6 +2,84 @@
   "schema": 1,
   "default_class": "review_unknown",
   "classes": {
+    "plt_tintable": {
+      "automation": "manual_special",
+      "extensions": [".plt"],
+      "notes": "Layer-aware PLT workflow only; do not treat as RGB diffuse."
+    },
+    "vfx_or_procedural": {
+      "automation": "manual_special",
+      "extensions": [".dds", ".tga", ".txi"],
+      "match": "any",
+      "name_prefixes": ["vfx_", "fx_", "progfx_", "pfx_", "fnt_", "gui_", "load_"],
+      "name_contains": ["smoke", "fire", "spark", "beam", "glow", "aura", "trail", "impact", "explosion"],
+      "notes": "VFX/procedural or UI-like assets require TXI-aware handling before processing.",
+      "map_policy": {
+        "normal": "skip",
+        "roughness": "skip",
+        "specular": "skip",
+        "height": "skip",
+        "illumination": "skip"
+      }
+    },
+    "material_metadata": {
+      "automation": "review",
+      "extensions": [".mtr", ".txi"],
+      "notes": "Preserve existing render semantics."
+    },
+    "existing_material_stack": {
+      "automation": "review",
+      "extensions": [".dds", ".tga"],
+      "match": "any",
+      "name_suffixes": ["_n", "_r", "_s", "_h", "_i", "_m", "_b"],
+      "notes": "Likely existing material/fancy-map component; validate before generating replacement maps.",
+      "map_policy": {
+        "normal": "skip",
+        "roughness": "skip",
+        "specular": "skip",
+        "height": "skip",
+        "illumination": "skip"
+      }
+    },
+    "eye_emissive": {
+      "automation": "review",
+      "extensions": [".dds", ".tga"],
+      "name_contains": ["eye", "eyes", "iris", "glow"],
+      "notes": "Potential eye/emissive asset; illumination is review-gated.",
+      "map_policy": {
+        "normal": "skip",
+        "roughness": "skip",
+        "specular": "skip",
+        "height": "skip",
+        "illumination": "conservative"
+      }
+    },
+    "fixed_alpha_cutout": {
+      "automation": "review",
+      "extensions": [".dds", ".tga"],
+      "name_contains": ["wing", "hair", "feather", "web", "membrane", "leaf", "grass", "foliage", "frond", "vine"],
+      "requires_alpha_review": true,
+      "map_policy": {
+        "normal": "skip",
+        "roughness": "skip",
+        "specular": "skip",
+        "height": "skip",
+        "illumination": "skip"
+      }
+    },
+    "fixed_translucent": {
+      "automation": "review",
+      "extensions": [".dds", ".tga"],
+      "name_contains": ["glass", "water", "crystal", "ice", "ghost", "spirit", "mist"],
+      "notes": "Potential translucent asset; avoid aggressive derived maps.",
+      "map_policy": {
+        "normal": "skip",
+        "roughness": "skip",
+        "specular": "skip",
+        "height": "skip",
+        "illumination": "skip"
+      }
+    },
     "fixed_opaque": {
       "automation": "auto",
       "extensions": [".dds", ".tga"],
@@ -13,29 +91,6 @@
         "height": "skip",
         "illumination": "skip"
       }
-    },
-    "fixed_alpha_cutout": {
-      "automation": "review",
-      "extensions": [".dds", ".tga"],
-      "name_contains": ["wing", "hair", "feather", "web", "membrane"],
-      "requires_alpha_review": true,
-      "map_policy": {
-        "normal": "skip",
-        "roughness": "skip",
-        "specular": "skip",
-        "height": "skip",
-        "illumination": "skip"
-      }
-    },
-    "plt_tintable": {
-      "automation": "manual_special",
-      "extensions": [".plt"],
-      "notes": "Layer-aware PLT workflow only; do not treat as RGB diffuse."
-    },
-    "material_metadata": {
-      "automation": "review",
-      "extensions": [".mtr", ".txi"],
-      "notes": "Preserve existing render semantics."
     }
   }
 }

@@ -30,10 +30,14 @@ This file preserves durable context for the NWN upscaler project. Use it before 
   - `tools`
   - `pack-plan`
 - `scan` indexes loose resources and top-level NWN containers. Container-internal BIF/KEY/ERF enumeration is intentionally pending a pluggable backend.
+- `scan` can also ingest backend manifests from config or `--backend-manifest`; this is the stable contract for future parser tools.
+- `scan` natively enumerates KEY table members when `native_key_scan` is enabled, including known texture/material/model restypes.
 - `classify` generates a bootstrap manifest from runtime winners.
+- `classify` uses ordered conservative taxonomy rules for protected asset classes before defaulting to fixed opaque.
 - `validate` enforces NWN naming, collision, PLT, and size guardrails.
 - `pack-plan` writes deterministic package/load-order plans.
 - `staging.build_stage_plan` provides a library-only handoff for future extraction backends.
+- `extract` extracts selected runtime-winning KEY/BIF-backed resources into a work folder and emits payload size/SHA1.
 
 ## Important Behavior Decisions
 
@@ -50,6 +54,10 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 - `src/nwntex/scan.py`
 - `src/nwntex/classify.py`
 - `src/nwntex/staging.py`
+- `src/nwntex/backends/manifest.py`
+- `src/nwntex/backends/key.py`
+- `src/nwntex/backends/bif.py`
+- `src/nwntex/extract.py`
 - `src/nwntex/validate.py`
 - `src/nwntex/packaging.py`
 - `config/project.json`
@@ -64,19 +72,17 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 
 ## Known Issues And Risks
 
-- Container-member enumeration is not implemented yet. Current local scan indexes 63 top-level local NWN EE containers/resources but classifies 0 texture resources until internal resources are indexed.
+- Native KEY enumeration and variable BIF extraction are implemented. Current local scan indexes 70,794 resources, 70,731 container members, and classifies 37,261 manifest resources.
 - Scriptable parser/packer/compressor tools are missing: `nwn_resman_extract`, `nwn_erf`, and `compressonatorcli`.
 - NWN Explorer latest was checked against GitHub as `1.8.5` released 2026-04-07 and installed locally at ignored `tools/external/nwnexplorer/nwnexplorer.exe`.
 - Python is available as `python` 3.11.9; the `py` launcher is not available on PATH.
-- Current taxonomy is bootstrap-minimal and needs expansion before production classification.
+- Current taxonomy is expanded but heuristic; model/TXI/MTR reference parsing is still needed before production approval.
 - Current packaging is deterministic ordering only, not real HAK creation.
 
 ## Near-Term Next Steps
 
-- `NWN-T003`: add a resource backend adapter for container-member enumeration.
-- Add fixture-based tests for parser output normalization and runtime-winner resolution across container members.
-- Add first extraction command that stages selected manifest sources into `work/source`.
-- `NWN-T004`: expand taxonomy/classification rules using report-driven classes.
+- Add model/TXI/MTR reference parsing.
+- Add extraction filters so small safe cohorts can be extracted without pulling the whole manifest.
 - `NWN-T005`: add size-aware packaging and extraction staging.
 
 ## Medium-Term Next Steps
@@ -89,7 +95,7 @@ This file preserves durable context for the NWN upscaler project. Use it before 
 ## Testing Baseline
 
 - `$env:PYTHONPATH='src'; python -m unittest discover -s tests`
-- Last run: 6 tests passed.
+- Last run: 18 tests passed.
 
 ## Planning Reminder
 

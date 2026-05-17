@@ -85,3 +85,66 @@ Risks Remaining:
 Next Action:
 - Use the stage-plan contract in `NWN-T003`.
 
+## Audit Entry - 2026-05-16 20:45 -04:00
+
+Task: NWN-T003 resource backend adapter.
+
+Agent: Helix manager.
+
+Verdict: accepted_with_notes.
+
+Evidence Reviewed:
+- `src/nwntex/backends/manifest.py`
+- `src/nwntex/scan.py`
+- `src/nwntex/cli.py`
+- `tests/test_scan_packaging.py`
+- `docs/bootstrap-pipeline.md`
+- `README.md`
+
+Findings:
+- Added fixture-first backend manifest ingestion.
+- `scan` now accepts repeated `--backend-manifest` inputs and config-level `backend_manifests`.
+- Backend records normalize into the existing resource index schema and are marked as container members.
+- Existing scan behavior is preserved when no backend manifest is present.
+- Reviewer feedback was applied: backend-local source definitions are out of scope for v1, duplicate manifest paths are deduped, and UTF-8 BOM manifests are accepted.
+- Added native KEY table enumeration for known NWN restypes and verified it against the local NWN:EE install.
+- Local scan now indexes 70,794 resources with 70,731 native KEY members; classify emits 37,268 resources and validate passes.
+- Added variable BIF payload extraction and `nwntex extract`.
+- Controlled smoke extraction succeeded for `mitd01_a01.tga` from `xp1_textures.bif`, producing 812 bytes and SHA1 `73b6c059985f3758c5a588fff0eae60af9dbd477`.
+
+Risks Remaining:
+- Fixed BIF resources are not supported.
+- ERF/HAK payload extraction is still not implemented.
+- Extraction currently needs a manifest; extraction filters are still needed for safe small cohorts.
+
+Next Action:
+- Proceed to `NWN-T004` taxonomy expansion or add extraction filters for safe small cohorts.
+
+## Audit Entry - 2026-05-16 21:20 -04:00
+
+Task: NWN-T004 taxonomy expansion.
+
+Agent: Helix manager.
+
+Verdict: accepted_with_notes.
+
+Evidence Reviewed:
+- `config/monster_taxonomy.json`
+- `src/nwntex/classify.py`
+- `tests/test_classify_validate.py`
+- `docs/bootstrap-pipeline.md`
+- Local classify/validate output.
+
+Findings:
+- Added ordered classification rules for PLT, VFX/procedural, material metadata, existing material stacks, eye/emissive, alpha-cutout, translucent, and fixed opaque resources.
+- Added `match: any` support for broad hazard buckets.
+- Local manifest distribution: 29,766 fixed opaque auto, 5,249 review, 2,246 manual-special.
+- Full local classify and validate pass with 37,261 manifest resources.
+
+Risks Remaining:
+- Rules are filename/resource-type heuristics. Model, TXI, and MTR reference parsing is still required before production approval.
+- Broad VFX/alpha/translucent patterns may over-route some assets to review; this is acceptable for safety.
+
+Next Action:
+- Add reference parsing or extraction filters for small safe cohorts.
+

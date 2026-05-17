@@ -9,21 +9,27 @@ This repository follows `.codex/deep-research-report.md`: index resources first,
 This is the bootstrap foundation, not the final AI art pipeline. It provides:
 
 - `nwntex scan` for deterministic source/resource inventory.
+- Backend-manifest ingestion for container-member records emitted by future parser adapters.
+- Native KEY table enumeration for NWN BIF-backed resources.
 - `nwntex classify` for initial texture taxonomy and manifest generation.
 - `nwntex validate` for NWN naming, collision, package-size, and PLT/MTR guardrails.
 - `nwntex tools` to report expected external tools.
 - `nwntex pack-plan` to write HAK/userpatch ordering plans.
+- `nwntex extract` to extract manifest-selected KEY/BIF-backed sources into a work folder.
 
 The scanner indexes loose resources immediately and records NWN containers for scriptable extraction through external tools such as `neverwinter.nim`, `nwn-lib`, `NWNFileFormats`, or NWN Explorer for manual inspection. Container-internal parsing is intentionally pluggable. A separate manifest-first staging helper groups selected resources by source and marks container-backed entries as waiting on a future backend adapter.
+With `native_key_scan` enabled, the scanner also enumerates KEY table members from the local install so the manifest can classify real base-game texture records before payload extraction exists.
 
 ## Quick Start
 
 ```powershell
 python -m pip install -e .[dev]
 nwntex scan --config config/project.json --out build/index.json
+nwntex scan --config config/project.json --backend-manifest build/backend-members.json --out build/index.json
 nwntex classify --index build/index.json --out build/manifest.json
 nwntex validate --manifest build/manifest.json
 nwntex pack-plan --manifest build/manifest.json --out build/pack-plan.json
+nwntex extract --index build/index.json --manifest build/manifest.json --output-root work/source --out build/extract-report.json
 ```
 
 If `nwntex` is not on PATH yet, use:
@@ -54,4 +60,5 @@ To install the NWN Explorer baseline into an ignored local tools folder:
 - Resrefs must fit NWN's 16-character limit.
 - Diffuse overrides may intentionally collide with base resources; generated auxiliary maps must be namespaced.
 - PLT resources are special/manual by default.
+- VFX/procedural, alpha/translucent, eye/emissive, and existing material-stack resources are review/manual by default.
 - HAK output is sharded; the generated package plan is the authoritative load order.
