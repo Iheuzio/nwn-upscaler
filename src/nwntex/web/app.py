@@ -9,7 +9,8 @@ from typing import Any
 import click
 from flask import Flask, jsonify, render_template, request
 
-from nwntex.config import load_json, write_json
+from nwntex.config import load_json
+from nwntex.web.cache import folder_tree_cache, resource_index_cache
 
 
 def create_app(config_path: str | Path | None = None) -> Flask:
@@ -31,6 +32,7 @@ def create_app(config_path: str | Path | None = None) -> Flask:
         }
 
     app.config["WEB_CONFIG"] = web_config
+    app.config["CACHE"] = {"folder_tree": folder_tree_cache, "resource_index": resource_index_cache}
 
     register_routes(app)
 
@@ -42,7 +44,7 @@ def create_app(config_path: str | Path | None = None) -> Flask:
 
 
 def register_routes(app: Flask) -> None:
-    from .routes import dashboard_bp, scan_bp, classify_bp, process_bp, gallery_bp, package_bp, settings_bp
+    from .routes import dashboard_bp, scan_bp, classify_bp, process_bp, gallery_bp, package_bp, settings_bp, viewer_bp
 
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(scan_bp)
@@ -51,6 +53,7 @@ def register_routes(app: Flask) -> None:
     app.register_blueprint(gallery_bp)
     app.register_blueprint(package_bp)
     app.register_blueprint(settings_bp)
+    app.register_blueprint(viewer_bp)
 
     @app.route("/api/status")
     def api_status():

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Asset Viewer{% endblock %}
+{% block extra_css %}explorer{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-gray-100">
+    <div class="max-w-7xl mx-auto p-4">
+        <h1 class="text-2xl font-bold mb-4 text-gray-200">Asset Viewer</h1>
+        <div class="bg-gray-800 rounded-lg shadow p-4 mb-4">
+            <div class="mb-4">
+                <input type="text" id="resref-input" placeholder="Enter resource name (e.g., aow_drk01)" class="border border-gray-600 bg-gray-700 rounded px-2 py-1 w-64 text-gray-100 placeholder-gray-400">
+                <button onclick="loadResource()" class="bg-blue-600 text-white px-4 py-1 rounded hover:bg-blue-700">Load</button>
+            </div>
+            <div id="viewer-container" class="hidden">
+                <div class="border-b border-gray-700 mb-4 flex">
+                    <button onclick="showTab('preview')" id="tab-preview" class="px-4 py-2 bg-blue-600 text-white rounded-t">Preview</button>
+                    <button onclick="showTab('info')" id="tab-info" class="px-4 py-2 bg-gray-700 rounded-t ml-2">Info</button>
+                    <button onclick="showTab('references')" id="tab-references" class="px-4 py-2 bg-gray-700 rounded-t ml-2">References</button>
+                </div>
+                <div id="tab-preview" class="tab-content">
+                    <div id="preview-content" class="text-gray-300"></div>
+                </div>
+                <div id="tab-info" class="tab-content hidden">
+                    <pre id="info-content" class="text-xs bg-gray-700 p-4 rounded overflow-x-auto text-gray-300"></pre>
+                </div>
+                <div id="tab-references" class="tab-content hidden">
+                    <div id="references-content" class="text-gray-300"></div>
+                </div>
+            </div>
+            <div id="not-found" class="hidden text-red-400">Resource not found. Please check the resource name.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/viewer.js"></script>
+{% endblock %}

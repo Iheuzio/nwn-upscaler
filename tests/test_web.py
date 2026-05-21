@@ -89,6 +89,93 @@ class TestWebApp(unittest.TestCase):
         response = self.client.post("/package/plan", json={})
         self.assertIn(response.status_code, [200, 404])
 
+    def test_viewer_page(self) -> None:
+        response = self.client.get("/viewer/")
+        self.assertEqual(response.status_code, 200)
+
+    def test_viewer_explorer_page(self) -> None:
+        response = self.client.get("/viewer/explorer")
+        self.assertEqual(response.status_code, 200)
+
+    def test_viewer_resource_not_found(self) -> None:
+        response = self.client.get("/viewer/api/resource/nonexistent_resource_12345")
+        self.assertEqual(response.status_code, 404)
+
+    def test_viewer_references_endpoint(self) -> None:
+        response = self.client.get("/viewer/api/references/test mdl")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("references", data)
+
+    def test_viewer_index_endpoint(self) -> None:
+        response = self.client.get("/viewer/api/index")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("resources", data)
+
+    def test_viewer_folders_endpoint(self) -> None:
+        response = self.client.get("/viewer/api/folders")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("folders", data)
+
+    def test_viewer_folders_paginated(self) -> None:
+        response = self.client.get("/viewer/api/folders?page=1&page_size=50")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("folders", data)
+        self.assertIn("pagination", data)
+
+    def test_viewer_search_endpoint(self) -> None:
+        response = self.client.get("/viewer/api/search?q=test")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("results", data)
+        self.assertIn("total", data)
+
+    def test_viewer_prefix_search(self) -> None:
+        response = self.client.get("/viewer/api/search?prefix=abc")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("results", data)
+
+    def test_viewer_folder_tree_endpoint(self) -> None:
+        response = self.client.get("/viewer/api/folders/tree")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("tree", data)
+
+    def test_viewer_sources_endpoint(self) -> None:
+        response = self.client.post("/viewer/api/sources", json={"index": "build/index.json"})
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("sources", data)
+
+    def test_viewer_source_browse_endpoint(self) -> None:
+        response = self.client.post("/viewer/api/source/test_key/browse?page=1&page_size=10", json={"index": "build/index.json"})
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("resources", data)
+        self.assertIn("pagination", data)
+
+    def test_viewer_source_tree_endpoint(self) -> None:
+        response = self.client.post("/viewer/api/source/test_key/tree", json={"index": "build/index.json"})
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("tree", data)
+
+    def test_viewer_api_image_endpoint(self) -> None:
+        response = self.client.post("/viewer/api/image/test.tga", json={"source_root": "work/source", "processed_root": "work/processed"})
+        self.assertIn(response.status_code, [200, 404])
+
+    def test_viewer_api_audio_endpoint(self) -> None:
+        response = self.client.post("/viewer/api/audio/test.wav", json={"source_root": "work/source", "processed_root": "work/processed"})
+        self.assertIn(response.status_code, [200, 404])
+
+    def test_viewer_api_mdl_endpoint(self) -> None:
+        response = self.client.post("/viewer/api/mdl/test.mdl", json={"source_root": "work/source", "processed_root": "work/processed"})
+        self.assertIn(response.status_code, [200, 404])
+
 
 if __name__ == "__main__":
     unittest.main()

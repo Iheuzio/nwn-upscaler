@@ -26,6 +26,43 @@ class MDLParserTests(unittest.TestCase):
         self.assertEqual(result.bitmaps[0].resref, "texture0")
         self.assertEqual(result.bitmaps[1].resref, "texture1_normal")
 
+    def test_parse_mdl_geometry(self) -> None:
+        content = """
+        node mesh_model {
+            vertices {
+                0.0 0.0 0.0
+                1.0 0.0 0.0
+                1.0 1.0 0.0
+                0.0 1.0 0.0
+            }
+            faces {
+                0 1 2
+                0 2 3
+            }
+            uv_coords {
+                0.0 0.0
+                1.0 0.0
+                1.0 1.0
+                0.0 1.0
+            }
+            normals {
+                0.0 0.0 1.0
+                0.0 0.0 1.0
+                0.0 0.0 1.0
+                0.0 0.0 1.0
+            }
+        }
+        """
+        result = parse_mdl(content)
+        self.assertEqual(len(result.vertices), 4)
+        self.assertEqual(len(result.faces), 2)
+        self.assertEqual(len(result.uvs), 4)
+        self.assertEqual(len(result.normals), 4)
+        self.assertEqual(result.vertices[0], (0.0, 0.0, 0.0))
+        self.assertEqual(result.faces[0], (0, 1, 2))
+        self.assertEqual(result.uvs[0], (0.0, 0.0))
+        self.assertEqual(result.normals[0], (0.0, 0.0, 1.0))
+
     def test_get_bitmap_references(self) -> None:
         content = "node foo bitmap bar"
         refs = get_bitmap_references(content)

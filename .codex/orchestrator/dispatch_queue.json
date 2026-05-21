@@ -113,6 +113,51 @@
         "Adds diff visualization.",
         "Adds export controls."
       ]
+    },
+    {
+      "task_id": "NWN-T012",
+      "agent_id": "agent-nwn-web-viewer-001",
+      "status": "completed",
+      "priority": "high",
+      "assigned_at": "2026-05-16T22:30:00-04:00",
+      "completed_at": "2026-05-16T22:42:00-04:00",
+      "description": "Web asset viewer for MDL/TGA/audio viewing",
+      "acceptance_criteria": [
+        "Provides web UI for MDL model viewing.",
+        "Provides web UI for TGA texture viewing.",
+        "Provides web UI for audio file playback.",
+        "Integrates with existing reference graph.",
+        "All 50 tests pass."
+      ]
+    },
+    {
+      "task_id": "NWN-T013",
+      "agent_id": "agent-nwn-ui-fixer-001",
+      "status": "completed",
+      "priority": "high",
+      "assigned_at": "2026-05-16T22:45:00-04:00",
+      "completed_at": "2026-05-16T22:55:00-04:00",
+      "description": "Web UI nwn-explorer style asset browser",
+      "acceptance_criteria": [
+        "Implements nwn-explorer style asset browser in web UI.",
+        "Integrates with existing gallery module.",
+        "All 53 tests pass."
+      ]
+    },
+    {
+      "task_id": "NWN-T014",
+      "agent_id": "agent-nwn-optimizer-001",
+      "status": "completed",
+      "priority": "medium",
+      "assigned_at": "2026-05-16T23:00:00-04:00",
+      "completed_at": "2026-05-16T23:07:00-04:00",
+      "description": "Web UI optimization with caching and indexing",
+      "acceptance_criteria": [
+        "Adds caching layer for asset thumbnails.",
+        "Adds indexing for faster asset lookups.",
+        "All 25 tests pass.",
+        "Documents performance improvements."
+      ]
     }
   ]
 }

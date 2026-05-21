@@ -19,6 +19,10 @@ class MDLParserResult:
     bitmaps: list[BitmapRef] = field(default_factory=list)
     surfaces: list[dict[str, Any]] = field(default_factory=list)
     raw_text: str = ""
+    vertices: list[tuple[float, float, float]] = field(default_factory=list)
+    faces: list[tuple[int, int, int]] = field(default_factory=list)
+    uvs: list[tuple[float, float]] = field(default_factory=list)
+    normals: list[tuple[float, float, float]] = field(default_factory=list)
 
 
 def parse_mdl(content: bytes | str) -> MDLParserResult:
@@ -38,7 +42,7 @@ def _parse_mdl_ascii(content: str) -> MDLParserResult:
             if bitmap_match:
                 result.bitmaps.append(bitmap_match)
         elif line.lower().startswith("node "):
-            surface = _parse_surface_node(lines, i)
+            surface = _parse_geometry_node(lines, i, result)
             if surface:
                 result.surfaces.append(surface)
         i += 1
@@ -56,14 +60,129 @@ def _extract_bitmap_node(line: str) -> BitmapRef | None:
     return None
 
 
-def _parse_surface_node(lines: list[str], start_idx: int) -> dict[str, Any] | None:
+def _parse_geometry_node(lines: list[str], start_idx: int, result: MDLParserResult) -> dict[str, Any] | None:
     surface: dict[str, Any] = {"name": "", "properties": {}}
     line = lines[start_idx].strip()
     import re
     match = re.match(r'node\s+(\S+)', line, re.IGNORECASE)
     if match:
         surface["name"] = match.group(1)
+    
+    brace_depth = 0
+    if '{' in line:
+        brace_depth += 1
+    i = start_idx
+    while i < len(lines):
+        line = lines[i].strip()
+        if '{' in line:
+            brace_depth += 1
+        if '}' in line:
+            brace_depth -= 1
+            if brace_depth <= 0:
+                break
+        lower_line = line.lower()
+        if lower_line.startswith('vertices') and '{' in line:
+            i = _parse_vertices_block(lines, i, result)
+        elif lower_line.startswith('faces') and '{' in line:
+            i = _parse_faces_block(lines, i, result)
+        elif lower_line.startswith('uv_coords') and '{' in line:
+            i = _parse_uvs_block(lines, i, result)
+        elif lower_line.startswith('normals') and '{' in line:
+            i = _parse_normals_block(lines, i, result)
+        i += 1
     return surface
+
+
+def _parse_vertices_block(lines: list[str], start_idx: int, result: MDLParserResult) -> int:
+    i = start_idx
+    brace_depth = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if '{' in line:
+            brace_depth += 1
+        if '}' in line:
+            brace_depth -= 1
+            if brace_depth <= 0:
+                return i
+        if brace_depth > 0:
+            parts = line.split()
+            if len(parts) >= 3:
+                try:
+                    x, y, z = float(parts[0]), float(parts[1]), float(parts[2])
+                    result.vertices.append((x, y, z))
+                except ValueError:
+                    pass
+        i += 1
+    return i
+
+
+def _parse_faces_block(lines: list[str], start_idx: int, result: MDLParserResult) -> int:
+    i = start_idx
+    brace_depth = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if '{' in line:
+            brace_depth += 1
+        if '}' in line:
+            brace_depth -= 1
+            if brace_depth <= 0:
+                return i
+        if brace_depth > 0:
+            parts = line.split()
+            if len(parts) >= 3:
+                try:
+                    v1, v2, v3 = int(parts[0]), int(parts[1]), int(parts[2])
+                    result.faces.append((v1, v2, v3))
+                except ValueError:
+                    pass
+        i += 1
+    return i
+
+
+def _parse_uvs_block(lines: list[str], start_idx: int, result: MDLParserResult) -> int:
+    i = start_idx
+    brace_depth = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if '{' in line:
+            brace_depth += 1
+        if '}' in line:
+            brace_depth -= 1
+            if brace_depth <= 0:
+                return i
+        if brace_depth > 0:
+            parts = line.split()
+            if len(parts) >= 2:
+                try:
+                    u, v = float(parts[0]), float(parts[1])
+                    result.uvs.append((u, v))
+                except ValueError:
+                    pass
+        i += 1
+    return i
+
+
+def _parse_normals_block(lines: list[str], start_idx: int, result: MDLParserResult) -> int:
+    i = start_idx
+    brace_depth = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if '{' in line:
+            brace_depth += 1
+        if '}' in line:
+            brace_depth -= 1
+            if brace_depth <= 0:
+                return i
+        if brace_depth > 0:
+            parts = line.split()
+            if len(parts) >= 3:
+                try:
+                    x, y, z = float(parts[0]), float(parts[1]), float(parts[2])
+                    result.normals.append((x, y, z))
+                except ValueError:
+                    pass
+        i += 1
+    return i
 
 
 def _parse_mdl_binary(content: bytes) -> MDLParserResult:

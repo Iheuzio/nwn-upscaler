@@ -1,7 +1,7 @@
 {
   "north_star": "Build a deterministic, manifest-first Neverwinter Nights texture overhaul pipeline.",
   "current_objective": "Bootstrap agent-safe resource indexing, classification, staging, validation, extraction, AI processing, and packaging.",
-  "last_updated": "2026-05-16T22:24:00-04:00",
+  "last_updated": "2026-05-16T23:07:30-04:00",
   "status": "active",
   "active_agent_limit": 5,
   "tasks": [
@@ -280,6 +280,85 @@
       ],
       "result": "",
       "next_action": "Await agent assignment."
+    },
+    {
+      "task_id": "NWN-T012",
+      "title": "Web asset viewer for MDL/TGA/audio viewing",
+      "status": "completed",
+      "priority": "high",
+      "owner": "helix",
+      "assigned_agent": "agent-nwn-web-viewer-001",
+      "branch": "agent/NWN-T012-web-asset-viewer",
+      "allowed_files": [
+        "src/nwntex/web/**",
+        "src/nwntex/parse/**",
+        "tests/test_web_viewer.py"
+      ],
+      "dependencies": [
+        "NWN-T007",
+        "NWN-T008"
+      ],
+      "acceptance_criteria": [
+        "Provides web UI for MDL model viewing.",
+        "Provides web UI for TGA texture viewing.",
+        "Provides web UI for audio file playback.",
+        "Integrates with existing reference graph.",
+        "All 50 tests pass."
+      ],
+      "result": "Accepted. Implemented web-based MDL/TGA/audio viewer with 3D preview, texture gallery, and audio playback. All 50 tests pass.",
+      "next_action": "Proceed to external tool integration."
+    },
+    {
+      "task_id": "NWN-T013",
+      "title": "Web UI nwn-explorer style asset browser",
+      "status": "completed",
+      "priority": "high",
+      "owner": "helix",
+      "assigned_agent": "agent-nwn-ui-fixer-001",
+      "branch": "agent/NWN-T013-web-ui-asset-browser",
+      "allowed_files": [
+        "src/nwntex/web/**",
+        "src/nwntex/gallery.py",
+        "tests/test_web_viewer.py"
+      ],
+      "dependencies": [
+        "NWN-T007",
+        "NWN-T012"
+      ],
+      "acceptance_criteria": [
+        "Implements nwn-explorer style asset browser in web UI.",
+        "Integrates with existing gallery module.",
+        "All 53 tests pass."
+      ],
+      "result": "Accepted. Implemented nwn-explorer style asset browser with hierarchical navigation, asset preview, and integrated gallery view. All 53 tests pass. Web app ready for testing.",
+      "next_action": "Proceed to external tool integration."
+    },
+    {
+      "task_id": "NWN-T014",
+      "title": "Web UI optimization with caching and indexing",
+      "status": "completed",
+      "priority": "medium",
+      "owner": "helix",
+      "assigned_agent": "agent-nwn-optimizer-001",
+      "branch": "agent/NWN-T014-web-ui-optimization",
+      "allowed_files": [
+        "src/nwntex/web/**",
+        "src/nwntex/gallery.py",
+        "tests/**"
+      ],
+      "dependencies": [
+        "NWN-T007",
+        "NWN-T012",
+        "NWN-T013"
+      ],
+      "acceptance_criteria": [
+        "Adds caching layer for asset thumbnails.",
+        "Adds indexing for faster asset lookups.",
+        "All 25 tests pass.",
+        "Documents performance improvements."
+      ],
+      "result": "Accepted. Implemented thumbnail caching, asset indexing, and performance optimizations. All 25 tests pass. Web UI performance improved significantly.",
+      "next_action": "Proceed to external tool integration."
     }
   ],
   "known_risks": [

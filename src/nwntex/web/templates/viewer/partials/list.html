@@ -1,0 +1,22 @@
+<div id="resource-list" class="space-y-2">
+    <div class="text-center py-8 text-gray-500">
+        <p>Loading resources...</p>
+    </div>
+</div>
+
+<div id="resource-list-template" class="hidden">
+    <div class="resource-item bg-white border border-gray-200 rounded-lg p-3 hover:bg-gray-50 cursor-pointer transition-colors" data-resref="{{resref}}" data-restype="{{restype}}">
+        <div class="flex items-center justify-between">
+            <div class="flex-1">
+                <div class="font-medium text-gray-800">{{resref}}</div>
+                <div class="text-sm text-gray-500">{{restype}} • {{size}}</div>
+            </div>
+            <div class="text-xs px-2 py-1 bg-gray-100 rounded">{{restype}}</div>
+        </div>
+    </div>
+</div>
+
+<div id="empty-state" class="text-center py-12 text-gray-500 hidden">
+    <p class="text-lg">No resources found</p>
+    <p class="text-sm mt-1">Try adjusting your search or filters</p>
+</div>

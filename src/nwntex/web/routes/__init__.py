@@ -6,6 +6,7 @@ from flask import Blueprint, jsonify, render_template, request
 
 from nwntex.config import load_json, write_json
 
+from .viewer import viewer_bp
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/")
 
