@@ -14,10 +14,10 @@ Every worker has a role-local `.codex` folder. This file is the worker's primary
 
 The manager may explicitly attach or request these root project documents when needed:
 
-- `j:\game_engine\.codex\AGENTS.md`
-- `j:\game_engine\.codex\deep-research-report.md`
-- `j:\game_engine\.codex\important_sites.txt`
-- `j:\game_engine\.codex\planning-and-problem-solving-guide.md`
+- `.codex\AGENTS.md`
+- `.codex\deep-research-report.md`
+- `.codex\important_sites.txt`
+- `.codex\planning-and-problem-solving-guide.md`
 
 By default, read role-local files first:
 
