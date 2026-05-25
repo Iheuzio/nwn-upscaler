@@ -15,12 +15,7 @@ This file preserves key context for future iterations. Use it before starting wo
 
 ## Project Direction
 
-- Build an editor-first modular RPG/game engine inspired by Infinity Engine and Neverwinter Nights workflows.
-- The editor starts with a top-down map authoring workflow and an oblique/isometric GPU Scene View.
-- Procedural maps should become patterned, structured, fractal, and shape-driven rather than purely random.
-- Environment presets should be grouped by folders, with a default random fractal exploratory preset.
-- The project should prioritize modular subsystems that can run headlessly in tests and tools.
-- Runtime/editor coupling should be avoided.
+(Define Outline here)
 
 ## Current Architecture
 
