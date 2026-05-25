@@ -8,8 +8,8 @@ from datetime import datetime
 
 import chromadb
 
-PERSIST_DIR = r"J:\game_engine\.codex\doc_index\chroma"
-COLLECTION_NAME = "game_engine_ai_docs"
+PERSIST_DIR = r".\.codex\doc_index\chroma"
+COLLECTION_NAME = "ai_docs"
 
 def main():
     client = chromadb.PersistentClient(path=PERSIST_DIR)
@@ -141,7 +141,7 @@ def main():
         "tools/doc_index",
         ".codex/orchestrator",
         "src",
-        "apps/editor_cli",
+        "apps/",
         "tests",
         "projects/default",
         "presets",
