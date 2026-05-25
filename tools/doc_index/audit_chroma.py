@@ -134,7 +134,7 @@ def main():
             sp = meta.get("source_path", meta.get("source", "UNKNOWN"))
             source_counter[sp] += 1
 
-    # Heuristic: see if any expected high-level dirs are missing from source paths
+    # Heuristic: see if any expected high-level dirs are missing from source paths (Example)
     expected_roots = [
         "README.md",
         "docs",
