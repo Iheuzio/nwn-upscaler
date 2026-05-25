@@ -1,4 +1,4 @@
-# Automated Blueprint for an AI-Assisted Neverwinter Nights Creature Texture Overhaul
+# Automated Blueprint for an AI-Assisted Neverwinter Nights Creature Texture Overhaul (Example)
 
 ## Executive summary
 
