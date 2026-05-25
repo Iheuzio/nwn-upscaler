@@ -8,7 +8,7 @@ from datetime import datetime
 
 import chromadb
 
-PERSIST_DIR = r".\.codex\doc_index\chroma"
+PERSIST_DIR = r".codex\doc_index\chroma"
 COLLECTION_NAME = "ai_docs"
 
 def main():
