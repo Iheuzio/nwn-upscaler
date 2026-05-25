@@ -39,12 +39,12 @@ The manager should clear or archive role-local `.codex/scratchpad.md` only after
 - Do not load an entire worker context by default. Read `.codex/report.md`, `.codex/work_history.md`, and `.codex/questions.md` first.
 - Close worker agents after their report is captured unless they are actively needed for a follow-up.
 
-## Active Agent Roles
+## Active Agent Roles (Example)
 
 - `api-transport`: local command runner and future transport surface over `EditorApi`.
 - `tests-quality`: test architecture, deterministic coverage, and no-UI validation strategy.
 
-## Active Agent Instances
+## Active Agent Instances (Example)
 
 - `api-transport`: Franklin, `019dc245-983d-7221-b211-0bb06795ef75`.
 - `tests-quality`: Ampere, `019dc245-9a0d-7163-bd10-a9304a774fa2`.
